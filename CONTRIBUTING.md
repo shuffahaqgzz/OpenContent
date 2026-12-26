@@ -33,7 +33,7 @@ Tidak ada paket yang perlu dipasang. Supaya data sendiri tidak tersentuh saat me
 
 ## Versi contoh online
 
-Pengelola menerbitkannya lewat tab **Actions**, alur **Terbitkan versi contoh**. Yang dikirim hanya folder `public/`. Untuk kembali ke versi lama, batalkan perubahannya di `main` dengan `git revert`, lalu jalankan alur itu lagi. Untuk mematikan halamannya, buka **Settings**, **Pages**, lalu **Unpublish site**.
+Pengelola menerbitkannya lewat tab **Actions**, alur **Terbitkan versi contoh**. Yang dikirim hanya folder `public/`. Untuk kembali ke versi lama, batalkan perubahannya di `main` dengan `git revert`, lalu jalankan alur itu lagi. Untuk mematikan halamannya, buka **Settings**, **Pages**, lalu **Unpublish site**. Halaman lama masih bisa terbuka sampai sekitar 10 menit setelahnya.
 
 ## Sebelum mengirim
 
