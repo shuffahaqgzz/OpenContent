@@ -1,0 +1,138 @@
+// Server kecil untuk laptop ini saja. Tidak menerima sambungan dari perangkat lain.
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { Alat } from "./lib/alat.mjs";
+import { Gagal, lokasiBawaan, Simpanan } from "./lib/simpan.mjs";
+
+const PUBLIK = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
+const TIPE = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
+};
+const KODE = { bentrok: 409, alat: 400, "tidak-sah": 400, rusak: 422, hilang: 422 };
+const MAKS = 4 * 1024 * 1024;
+
+async function badan(req) {
+  const potongan = [];
+  let besar = 0;
+  for await (const p of req) {
+    besar += p.length;
+    if (besar > MAKS) throw new Gagal("tidak-sah", "Data yang dikirim terlalu besar.");
+    potongan.push(p);
+  }
+  try { return JSON.parse(Buffer.concat(potongan).toString("utf8")); }
+  catch { throw new Gagal("tidak-sah", "Data yang dikirim tidak bisa dibaca."); }
+}
+
+export function buatServer(simpanan, alat = new Alat(simpanan.berkas)) {
+  const kartu = (id) => {
+    const k = simpanan.baca().papan.kartu.find((x) => x.id === id);
+    if (!k) throw new Gagal("tidak-sah", "Kartu itu tidak ada.");
+    return k;
+  };
+  const server = http.createServer(async (req, res) => {
+    const kirim = (kode, isi, tipe = "application/json; charset=utf-8") => {
+      res.writeHead(kode, {
+        "content-type": tipe, "cache-control": "no-store", "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer", "cross-origin-resource-policy": "same-origin",
+        "content-security-policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+      });
+      res.end(typeof isi === "string" || Buffer.isBuffer(isi) ? isi : JSON.stringify(isi));
+    };
+    try {
+      const { port } = server.address();
+      // Situs lain yang mengarahkan namanya ke 127.0.0.1 berhenti di sini.
+      if (![`127.0.0.1:${port}`, `localhost:${port}`].includes(req.headers.host)) return kirim(403, { pesan: "Alamat ditolak." });
+      const url = new URL(req.url, `http://${req.headers.host}`);
+      if (url.pathname.startsWith("/api/")) {
+        // Permintaan dari situs lain tidak bisa membawa penanda ini tanpa izin server.
+        if (req.headers["x-papan"] !== "1") return kirim(403, { pesan: "Permintaan ditolak." });
+        const rute = `${req.method} ${url.pathname}`;
+        if (rute === "GET /api/papan") return kirim(200, { ...simpanan.baca(), berkas: simpanan.berkas, agen: alat.agen });
+        if (rute === "PUT /api/papan") { const b = await badan(req); return kirim(200, simpanan.simpan(b?.papan, b?.rev)); }
+        if (rute === "GET /api/cadangan") return kirim(200, { cadangan: simpanan.cadangan() });
+        if (rute === "POST /api/pulihkan") {
+          const b = await badan(req);
+          return kirim(200, b?.papan ? simpanan.gantiSemua(b.papan, "pulihkan dari file unduhan") : simpanan.pulihkan(b?.nama));
+        }
+        if (rute === "GET /api/alat") return kirim(200, alat.daftar());
+        if (rute === "GET /api/kerja") return kirim(200, { kerja: alat.kerja });
+        if (rute === "GET /api/inbox") return kirim(200, await alat.inbox(url.searchParams.get("cari") ?? ""));
+        if (rute === "GET /api/bahan") return kirim(200, alat.bahan(kartu(url.searchParams.get("id"))));
+        if (req.method === "POST" && ["/api/siapkan", "/api/buka", "/api/render", "/api/bedah"].includes(url.pathname)) {
+          const k = kartu((await badan(req))?.id);
+          return kirim(200, alat[url.pathname.slice(5)](k));
+        }
+        return kirim(404, { pesan: "Tidak ada." });
+      }
+      if (req.method !== "GET") return kirim(405, { pesan: "Tidak didukung." });
+      const gambar = /^\/slide\/(\d{2,6})\/([\w-]+\.png)$/.exec(url.pathname);
+      if (gambar) {
+        // <img> tidak bisa membawa penanda, jadi asalnya dicek dari kepala browser.
+        if (!["same-origin", "none", undefined].includes(req.headers["sec-fetch-site"])) return kirim(403, "Ditolak.", "text/plain; charset=utf-8");
+        const isi = alat.slide(kartu(`#${gambar[1]}`), gambar[2]);
+        return isi ? kirim(200, isi, "image/png") : kirim(404, "Tidak ada.", "text/plain; charset=utf-8");
+      }
+      const minta = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname);
+      const berkas = path.join(PUBLIK, minta);
+      const tipe = TIPE[path.extname(berkas)];
+      if (!berkas.startsWith(PUBLIK + path.sep) || !tipe || !fs.existsSync(berkas)) return kirim(404, "Tidak ada.", "text/plain; charset=utf-8");
+      return kirim(200, fs.readFileSync(berkas), tipe);
+    } catch (e) {
+      if (e instanceof Gagal) return kirim(KODE[e.kode] ?? 500, { kode: e.kode, pesan: e.message, detail: e.detail, berkas: simpanan.berkas });
+      if (e instanceof URIError) return kirim(400, { pesan: "Alamat tidak bisa dibaca." });
+      console.error(e);
+      return kirim(500, { kode: "gagal", pesan: "Gagal membaca atau menulis file. Cek apakah disknya penuh atau filenya sedang dikunci." });
+    }
+  });
+  return server;
+}
+
+const dengar = (server, port) => new Promise((ya, tidak) => {
+  server.once("error", tidak);
+  server.listen(port, "127.0.0.1", () => { server.off("error", tidak); ya(server.address().port); });
+});
+
+async function papanYangSama(port, berkas) {
+  try {
+    const r = await fetch(`http://127.0.0.1:${port}/api/papan`, { headers: { "x-papan": "1" }, signal: AbortSignal.timeout(1500) });
+    const isi = await r.json();
+    return isi.berkas === berkas;
+  } catch { return false; }
+}
+
+function bukaBrowser(alamat) {
+  const [prog, arg] = process.platform === "win32" ? ["cmd", ["/c", "start", "", alamat]]
+    : process.platform === "darwin" ? ["open", [alamat]] : ["xdg-open", [alamat]];
+  spawn(prog, arg, { stdio: "ignore", detached: true }).on("error", () => {}).unref();
+}
+
+async function utama() {
+  const buka = process.argv.includes("--buka");
+  const simpanan = new Simpanan(lokasiBawaan());
+  const awal = Number(process.env.PAPAN_PORT ?? 4178);
+  for (let port = awal; port < awal + 10; port += 1) {
+    const server = buatServer(simpanan);
+    try {
+      await dengar(server, port);
+      const alamat = `http://127.0.0.1:${port}/`;
+      console.log(`\n  Papan Konten jalan di ${alamat}\n  Data: ${simpanan.berkas}\n\n  Biarkan jendela ini terbuka. Tutup jendela ini kalau sudah selesai.\n`);
+      if (buka) bukaBrowser(alamat);
+      return;
+    } catch (e) {
+      if (e.code !== "EADDRINUSE") throw e;
+      if (await papanYangSama(port, simpanan.berkas)) {
+        console.log("\n  Papan sudah terbuka. Halamannya dibuka lagi di browser.\n");
+        if (buka) bukaBrowser(`http://127.0.0.1:${port}/`);
+        return;
+      }
+    }
+  }
+  console.error("Tidak ada nomor port yang kosong. Tutup program lain, lalu coba lagi.");
+  process.exitCode = 1;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await utama();

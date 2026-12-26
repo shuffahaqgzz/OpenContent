@@ -1,0 +1,11 @@
+{
+  "name": "opencontent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Papan konten mingguan yang jalan di laptop sendiri: ide, jadwal, bahan unggah, dan hasil tayang.",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/shuffahaqgzz/OpenContent.git" },
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server.mjs --buka", "test": "node --test" }
+}

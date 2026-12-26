@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex">
+  <title>Papan Konten BeginNerd</title>
+  <link rel="icon" href="ikon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="gaya.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="kepala">
+    <p class="merek"><span aria-hidden="true">&gt;_</span> BeginNerd</p>
+    <h1>Papan Konten</h1>
+    <div class="aksi-kepala">
+      <button type="button" class="hantu" id="buka-cadangan">Cadangan</button>
+      <button type="button" class="utama" id="tambah">Tambah ide</button>
+    </div>
+  </header>
+  <nav id="menu" aria-label="Halaman">
+    <a href="#papan">Papan</a><a href="#kalender">Kalender</a><a href="#inbox">Inbox</a><a href="#hasil">Hasil</a><a href="#alat">Alat</a>
+  </nav>
+  <p class="pita" id="pita" role="status" hidden></p>
+  <main id="isi" aria-busy="true"><p class="muat">Memuat papan…</p></main>
+  <noscript><p class="pita">Papan ini butuh JavaScript. Nyalakan dulu di pengaturan browser.</p></noscript>
+
+  <dialog id="kartu" aria-labelledby="judul-kartu">
+    <form id="form-kartu" novalidate>
+      <div class="kepala-dialog"><h2 id="judul-kartu">Kartu</h2><button type="button" class="hantu" data-tutup>Tutup</button></div>
+      <div class="lebar jejer" id="alat-kartu" hidden></div>
+      <label class="isian lebar">Judul<input name="judul" maxlength="200" required autocomplete="off"></label>
+      <label class="isian">Pilar<select name="pilar"></select></label>
+      <label class="isian">Format<select name="format"></select></label>
+      <label class="isian">Status<select name="status"></select></label>
+      <label class="isian"><span id="label-tanggal">Target tayang</span><input type="date" name="tanggal" aria-labelledby="label-tanggal"></label>
+      <label class="isian lebar">Sumber<input name="sumber" maxlength="500" autocomplete="off" placeholder="Tautan atau nama sumber"></label>
+      <p class="lebar tautan" id="tautan-sumber" hidden></p>
+      <label class="isian lebar">Folder kerja<input name="folder" maxlength="300" autocomplete="off" placeholder="konten/posts/…"></label>
+      <label class="isian lebar">Catatan<textarea name="catatan" rows="3" maxlength="4000"></textarea></label>
+      <fieldset class="lebar"><legend>Sudah jadi</legend><div class="pilihan" id="isian-cek"></div></fieldset>
+      <label class="isian lebar" id="isian-tautan">Tautan postingan<input name="tautan" maxlength="500" autocomplete="off" placeholder="https://www.instagram.com/p/…"></label>
+      <fieldset class="lebar" id="isian-hasil"><legend>Hasil setelah 72 jam</legend>
+        <div class="empat">
+          <label class="isian">Saves<input name="saves" inputmode="numeric" autocomplete="off"></label>
+          <label class="isian">Shares<input name="shares" inputmode="numeric" autocomplete="off"></label>
+          <label class="isian">DM masuk<input name="dm" inputmode="numeric" autocomplete="off"></label>
+          <label class="isian">Dipakai ulang?<select name="ulang"><option value="">Belum diputuskan</option><option value="ya">Ya</option><option value="tidak">Tidak</option></select></label>
+        </div>
+      </fieldset>
+      <div class="lebar tempel">
+      <p class="salah" id="salah-kartu" role="alert" hidden></p>
+      <div class="kaki-dialog">
+        <button type="button" class="hantu bahaya" id="hapus-kartu">Hapus kartu</button>
+        <button type="submit" class="utama">Simpan</button>
+      </div>
+      <div class="kaki-dialog" id="belum-simpan" role="alert" hidden>
+        <p>Perubahan di kartu ini belum disimpan.</p>
+        <button type="button" class="hantu" id="buang">Buang perubahan</button>
+        <button type="submit" class="utama">Simpan</button>
+      </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="pilih" aria-labelledby="judul-pilih">
+    <div class="kepala-dialog"><h2 id="judul-pilih">Isi slot</h2><button type="button" class="hantu" data-tutup>Tutup</button></div>
+    <div id="daftar-pilih"></div>
+  </dialog>
+
+  <dialog id="bahan" class="besar" aria-labelledby="judul-bahan">
+    <div class="kepala-dialog"><h2 id="judul-bahan">Bahan</h2><button type="button" class="hantu" data-tutup>Tutup</button></div>
+    <div id="isi-bahan"></div>
+  </dialog>
+
+  <dialog id="bedah" aria-labelledby="judul-bedah">
+    <div class="kepala-dialog"><h2 id="judul-bedah">Isi sumber</h2><button type="button" class="hantu" data-tutup>Tutup</button></div>
+    <div id="isi-bedah"></div>
+  </dialog>
+
+  <dialog id="minggu" aria-labelledby="judul-minggu-catat">
+    <div class="kepala-dialog"><h2 id="judul-minggu-catat">Minggu</h2><button type="button" class="hantu" data-tutup>Tutup</button></div>
+    <form id="form-minggu" class="form-minggu" novalidate></form>
+  </dialog>
+
+  <dialog id="cadangan" aria-labelledby="judul-cadangan">
+    <div class="kepala-dialog"><h2 id="judul-cadangan">Cadangan</h2><button type="button" class="hantu" data-tutup>Tutup</button></div>
+    <div id="isi-cadangan"></div>
+  </dialog>
+
+  <div class="kabar" id="kabar" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

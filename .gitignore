@@ -1,0 +1,5 @@
+data/
+node_modules/
+tmp-test/
+# catatan keputusan pemilik, bukan bagian dari rilis
+PRODUCT.md
