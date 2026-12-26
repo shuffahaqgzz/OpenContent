@@ -31,6 +31,10 @@ Tidak ada paket yang perlu dipasang. Supaya data sendiri tidak tersentuh saat me
 - Teks di layar memakai Bahasa Indonesia sehari-hari.
 - Bisa dipakai dengan keyboard dan di layar kecil.
 
+## Versi contoh online
+
+Pengelola menerbitkannya lewat tab **Actions**, alur **Terbitkan versi contoh**. Yang dikirim hanya folder `public/`. Untuk kembali ke versi lama, batalkan perubahannya di `main` dengan `git revert`, lalu jalankan alur itu lagi. Untuk mematikan halamannya, buka **Settings**, **Pages**, lalu **Unpublish site**.
+
 ## Sebelum mengirim
 
 Pastikan `npm test` lulus dan tidak ada `papan.json`, kunci, atau data pribadi yang ikut, termasuk di tangkapan layar. Celah keamanan dilaporkan lewat [SECURITY.md](SECURITY.md), bukan issue.

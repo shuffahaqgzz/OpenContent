@@ -1,5 +1,9 @@
 # Riwayat versi
 
+## Belum dirilis
+
+- Versi contoh bisa dicoba di GitHub Pages.
+
 ## 0.1.0 (27 Desember 2026)
 
 Versi publik pertama.

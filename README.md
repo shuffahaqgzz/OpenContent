@@ -6,6 +6,8 @@ Papan konten mingguan yang jalan di laptop sendiri. Tanpa akun, tanpa database o
 
 [![Uji](https://github.com/shuffahaqgzz/OpenContent/actions/workflows/uji.yml/badge.svg)](https://github.com/shuffahaqgzz/OpenContent/actions/workflows/uji.yml) [![Lisensi MIT](https://img.shields.io/badge/lisensi-MIT-24292f)](LICENSE)
 
+**[Coba versi contohnya di browser](https://shuffahaqgzz.github.io/OpenContent/)**. Isinya karangan, dan tidak ada yang disimpan.
+
 ![Papan dengan jadwal minggu ini dan empat kolom status](docs/gambar/papan.png)
 
 Dibuat untuk [BeginNerd](https://github.com/shuffahaqgzz/BeginNerd): satu orang, tiga konten Instagram per minggu. Statusnya masih versi awal (0.1.0) dan baru dicoba di Windows 11.
@@ -64,7 +66,9 @@ Jangan menyunting `papan.json` langsung. Perintah ini memeriksa isian dan membua
 
 ## Versi contoh
 
-Folder `public/` bisa dibuka tanpa server papan, misalnya dengan `python -m http.server -d public`. Isinya otomatis memakai data karangan, dan perubahan hilang saat halaman dimuat ulang.
+Versi contoh ada di [shuffahaqgzz.github.io/OpenContent](https://shuffahaqgzz.github.io/OpenContent/). GitHub, sebagai penyedia hosting, mencatat alamat IP pengunjung.
+
+Untuk mencobanya sendiri, buka folder `public/` tanpa server papan, misalnya dengan `python -m http.server -d public`. Isinya otomatis memakai data karangan, dan perubahan hilang saat halaman dimuat ulang.
 
 ## Lainnya
 
