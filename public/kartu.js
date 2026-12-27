@@ -1,6 +1,7 @@
 import * as A from "./aturan.js";
 import { $, el, hariIni, jalankan, namaStatus, papan, pilar, salin, tempat, tgl } from "./inti.js";
 import { alamatBedah, bedah, bukaBahan, perintahAgen } from "./bahan.js";
+import { arahkan } from "./video.js";
 
 // ---------- dialog kartu ----------
 const form = $("form-kartu");
@@ -125,6 +126,7 @@ function tombolAlat(k) {
   return [
     hantu("Bahan dan folder", lalu(() => bukaBahan(k.id))),
     alamatBedah(k.sumber) && hantu("Bedah sumber", lalu(() => bedah(k.id))),
+    k.format !== "Carousel" && k.status !== "tayang" && hantu("Arah video", lalu(() => arahkan(k.id))),
     hantu("Salin perintah agen", () => salin(perintahAgen(k), "Perintah")),
     k.status === "ide" && papan.kartu.find((x) => x.status === "ide")?.id !== k.id
       && hantu("Taruh paling atas", lalu(() => jalankan((p) => A.urutkan(p, k.id, p.kartu.find((x) => x.status === "ide" && x.id !== k.id)?.id ?? null), `${k.id} jadi ide teratas.`))),

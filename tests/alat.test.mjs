@@ -120,7 +120,7 @@ test("tanpa folder BeginNerd, alat mati dengan penjelasan", (t) => {
   t.after(() => fs.rmSync(d, { recursive: true, force: true }));
   const a = new Alat(path.join(d, "data", "papan.json"));
   assert.equal(a.daftar().aktif, false);
-  assert.deepEqual(a.agen, { cli: "papan.mjs", skill: false });
+  assert.deepEqual(a.agen, { cli: "papan.mjs", skill: false, video: false, pustaka: [] });
   assert.throws(() => a.siapkan(kartu({ tanggal: "2026-12-30" })), { kode: "alat" });
 });
 

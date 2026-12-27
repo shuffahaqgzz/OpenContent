@@ -1,6 +1,8 @@
 // Bahan unggah satu kartu: slide, caption, pinned comment, alt text, dan alat yang memakan waktu.
 import * as A from "./aturan.js";
-import { $, agen, cariKartu, el, hariIni, jalankan, kabar, panggil, salin, tangani, tgl } from "./inti.js";
+import { $, agen, cariKartu, el, hantu, hariIni, jalankan, kabar, panggil, salin, tangani, tgl, tunggu } from "./inti.js";
+import { periksaCaption } from "./naskah.js";
+import { bagianReels, simpanSisa } from "./reels.js";
 
 export function alamatBedah(sumber) {
   return /https?:\/\/(www\.)?(instagram\.com|youtube\.com|youtu\.be|tiktok\.com|vt\.tiktok\.com)\//.test(sumber) || /\bIG (Reel|Carousel|Post) [\w-]{8,15}\b/i.test(sumber);
@@ -8,21 +10,10 @@ export function alamatBedah(sumber) {
 
 export function perintahAgen(k) {
   const kapan = k.tanggal ? ` buat ${tgl(k.tanggal, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}` : "";
-  const cara = k.format === "Reels" ? "jadi skrip Reels" : `jadi carousel${agen.skill ? " pakai skill beginnerd-carousel" : ""}`;
+  const cara = k.format === "Reels" ? `jadi skrip Reels${agen.video ? " pakai skill beginnerd-video" : ""}` : `jadi carousel${agen.skill ? " pakai skill beginnerd-carousel" : ""}`;
   return `Garap ${k.id} "${k.judul}"${kapan} ${cara}. Baca kartunya dengan: node "${agen.cli}" lihat "${k.id}"`;
 }
 
-const tidur = (ms) => new Promise((r) => { setTimeout(r, ms); });
-async function tunggu(jenis, id) {
-  for (;;) {
-    const { kerja } = await panggil("kerja");
-    if (!kerja || kerja.jenis !== jenis || kerja.id !== id) return null;
-    if (kerja.selesai) return kerja;
-    await tidur(1200);
-  }
-}
-
-const hantu = (teks, jalan, kunci) => el("button", { type: "button", kelas: "hantu", onclick: jalan, "data-kunci": kunci }, teks);
 const teksSalin = (judul, isi, kosong, nama = judul) => el("section", { kelas: "tumpuk rapat" },
   el("div", { kelas: "kepala-bagian" }, el("h3", {}, judul), isi && el("div", { kelas: "kanan" }, hantu(`Salin ${nama.toLowerCase()}`, () => salin(isi, nama)))),
   isi ? el("p", { kelas: "teks-jadi" }, isi) : el("p", { kelas: "redup" }, kosong));
@@ -48,6 +39,7 @@ async function muat(id, hasilRender) {
   }
   if (terbuka !== id) return;
   const carousel = k.format !== "Reels";
+  const caption = periksaCaption(b.caption);
   $("isi-bahan").replaceChildren(el("div", { kelas: "tumpuk" },
     el("p", { kelas: "judul-konten" }, k.judul),
     el("div", { kelas: "jejer" },
@@ -62,8 +54,9 @@ async function muat(id, hasilRender) {
         el("p", { kelas: "meta" }, b.alt[i] ?? "Alt text belum ditulis."),
         b.alt[i] && hantu(`Salin alt ${i + 1}`, () => salin(b.alt[i], `Alt text slide ${i + 1}`)))))
       : el("p", { kelas: "redup" }, "Belum ada slide yang dirender.")),
-    !carousel && el("p", {}, b.video.length ? `Video: ${b.video.join(", ")}` : "Belum ada video di folder ini."),
-    teksSalin("Caption", b.caption, "Caption belum ditulis di brief.md."),
+    k.format !== "Carousel" && (b.video.length || !carousel) && bagianReels(k, b, () => muat(id)),
+    el("div", { kelas: "tumpuk rapat" }, teksSalin("Caption", b.caption, "Caption belum ditulis di brief.md."),
+      caption && el("p", { kelas: "meta" }, caption.teks, caption.awas && el("span", { kelas: "awas" }, ` ${caption.awas}`))),
     teksSalin("Pinned comment", b.pinned, "Pinned comment belum ditulis di brief.md."),
     k.status !== "tayang" && setelahUnggah(k)));
 }
@@ -134,3 +127,5 @@ export async function bedah(id) {
     if (!$("bedah").open) { kabar(`Isi sumber ${id} sudah siap.`); $("bedah").showModal(); }
   } catch (e) { $("isi-bedah").replaceChildren(el("p", { kelas: "salah" }, e.message)); if (!$("bedah").open) tangani(e); }
 }
+
+$("bahan").addEventListener("close", simpanSisa);

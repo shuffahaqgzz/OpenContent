@@ -1,0 +1,4 @@
+# Opsional. Hanya untuk subtitle otomatis dan suara sementara di halaman Bahan.
+faster-whisper==1.2.1
+av<19
+piper-tts==1.9.2

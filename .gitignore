@@ -1,5 +1,8 @@
 data/
 node_modules/
+python/.venv/
+python/model/
+__pycache__/
 tmp-test/
 # catatan keputusan pemilik, bukan bagian dari rilis
 PRODUCT.md

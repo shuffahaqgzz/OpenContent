@@ -4,8 +4,9 @@ import { $, hariIni, kait, pakaiContoh, papan, pita, pitaBiasa, rev, setelahAntr
 import { bisaDitinggal, bukaKartu, cobaTutup } from "./kartu.js";
 import { tampilHasil, tampilKalender } from "./laporan.js";
 import { diangkat, tampilPapan } from "./papan.js";
+import { tampilVideo } from "./video.js";
 
-const HALAMAN = { papan: tampilPapan, kalender: tampilKalender, inbox: tampilInbox, hasil: tampilHasil, alat: tampilAlat };
+const HALAMAN = { papan: tampilPapan, kalender: tampilKalender, inbox: tampilInbox, video: tampilVideo, hasil: tampilHasil, alat: tampilAlat };
 const halaman = () => (HALAMAN[location.hash.slice(1)] ? location.hash.slice(1) : "papan");
 
 function gambar() {

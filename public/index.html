@@ -21,7 +21,7 @@
     </div>
   </header>
   <nav id="menu" aria-label="Halaman">
-    <a href="#papan">Papan</a><a href="#kalender">Kalender</a><a href="#inbox">Inbox</a><a href="#hasil">Hasil</a><a href="#alat">Alat</a>
+    <a href="#papan">Papan</a><a href="#kalender">Kalender</a><a href="#inbox">Inbox</a><a href="#video">Video</a><a href="#hasil">Hasil</a><a href="#alat">Alat</a>
   </nav>
   <p class="pita" id="pita" role="status" hidden></p>
   <main id="isi" aria-busy="true"><p class="muat">Memuat papan…</p></main>
@@ -78,6 +78,16 @@
   <dialog id="bedah" aria-labelledby="judul-bedah">
     <div class="kepala-dialog"><h2 id="judul-bedah">Isi sumber</h2><button type="button" class="hantu" data-tutup>Tutup</button></div>
     <div id="isi-bedah"></div>
+  </dialog>
+
+  <dialog id="teleprompter" class="penuh" aria-labelledby="judul-teleprompter">
+    <div class="kepala-dialog"><h2 id="judul-teleprompter">Teleprompter</h2><button type="button" class="hantu" data-tutup>Tutup</button></div>
+    <div id="isi-teleprompter"></div>
+  </dialog>
+
+  <dialog id="cahaya" class="besar" aria-labelledby="judul-cahaya">
+    <div class="kepala-dialog"><h2 id="judul-cahaya">Cahaya</h2><button type="button" class="hantu" data-tutup>Tutup</button></div>
+    <div id="isi-cahaya"></div>
   </dialog>
 
   <dialog id="minggu" aria-labelledby="judul-minggu-catat">

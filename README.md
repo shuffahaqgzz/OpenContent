@@ -10,7 +10,7 @@ Papan konten mingguan yang jalan di laptop sendiri. Tanpa akun, tanpa database o
 
 ![Papan dengan jadwal minggu ini dan empat kolom status](docs/gambar/papan.png)
 
-Dibuat untuk [BeginNerd](https://github.com/shuffahaqgzz/BeginNerd): satu orang, tiga konten Instagram per minggu. Statusnya masih versi awal (0.1.0) dan baru dicoba di Windows 11.
+Dibuat untuk [BeginNerd](https://github.com/shuffahaqgzz/BeginNerd): satu orang, tiga konten Instagram per minggu. Statusnya masih versi awal (0.2.0) dan baru dicoba di Windows 11.
 
 ## Mulai
 
@@ -30,8 +30,9 @@ Papan muncul di browser. Biarkan jendela terminalnya terbuka selama papan dipaka
 |---|---|---|
 | Papan | Jadwal Senin, Rabu, Jumat dan empat kolom: Ide, Dikerjakan, Siap tayang, Tayang. Ada pengingat mencatat hasil tiga hari setelah tayang | Tidak |
 | Kalender | Satu bulan. Seret konten ke tanggal lain untuk memindah jadwal | Tidak |
+| Video | 34 gaya cahaya untuk orang bicara ke kamera, lengkap dengan prompt video AI dan cara menirunya dengan lampu sungguhan. Ada juga teleprompter dan perintah siap tempel untuk sepuluh alat gerak dan animasi | Tidak |
 | Hasil | Hitungan menuju 12 konten, angka per minggu, dan rata-rata per pilar. Angkanya diisi sendiri | Tidak |
-| Bahan | Slide, caption, pinned comment, dan alt text dari satu konten, disalin sekali klik | Ya |
+| Bahan | Carousel: slide, caption, pinned comment, dan alt text, disalin sekali klik. Reels: dari naskah sampai video siap unggah | Ya |
 | Inbox | Bahan RSS dari [Karakeep](https://github.com/karakeep-app/karakeep), bisa dijadikan ide | Ya |
 | Alat | Status alat produksi di laptop | Ya |
 
@@ -40,6 +41,17 @@ Papan muncul di browser. Biarkan jendela terminalnya terbuka selama papan dipaka
 Papan ini tidak mengunggah ke Instagram dan tidak masuk ke akun mana pun.
 
 ![Kalender satu bulan](docs/gambar/kalender.png)
+
+## Reels, dari naskah sampai siap unggah
+
+Taruh rekaman (MP4, MOV, atau WebM) di folder kontennya, lalu buka **Bahan** di kartunya.
+
+1. **Naskah** dibaca dari `brief.md`, dengan perkiraan waktu baca per bagian dan teleprompter.
+2. **Rekaman** diperiksa: ukuran, durasi, keras suara, serta lokasi dan nama perangkat yang ikut tersimpan. Gambar yang sedang tampil bisa dijadikan sampul.
+3. **Subtitle** dibuat dari ucapan, lalu dibetulkan langsung di halaman yang sama.
+4. **File siap unggah** dirakit ke `out/reels-siap.mp4`: 1080×1920, suara diratakan ke sekitar -14 LUFS, subtitle ditempel di zona aman, dan data pribadi dihapus. Rekaman aslinya tidak diubah.
+
+Yang wajib hanya [ffmpeg](https://ffmpeg.org). Subtitle otomatis dan suara sementara butuh Python, dan cara memasangnya ada di [docs/ALAT-PRODUKSI.md](docs/ALAT-PRODUKSI.md). Semuanya diproses di laptop.
 
 ## Data lo
 
@@ -62,6 +74,10 @@ node papan.mjs daftar
 node papan.mjs ubah "#06" status=siap brief=ya visual=ya caption=ya
 ```
 
+Kerjakan Reels: `node papan.mjs reels "#06" periksa`, lalu `transkrip` dan `rakit`. Baca dan betulkan `subtitle.srt` sebelum merakit.
+
+Prompt gaya cahaya: `node papan.mjs cahaya` untuk daftarnya, lalu `node papan.mjs cahaya rembrandt ucapan="..."`.
+
 Jangan menyunting `papan.json` langsung. Perintah ini memeriksa isian dan membuat cadangan.
 
 ## Versi contoh
@@ -75,4 +91,5 @@ Untuk mencobanya sendiri, buka folder `public/` tanpa server papan, misalnya den
 - Keamanan dan cara melapor: [SECURITY.md](SECURITY.md)
 - Ikut membantu: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Riwayat versi: [CHANGELOG.md](CHANGELOG.md)
-- Lisensi kode: [MIT](LICENSE). Font Unbounded, Inter, dan 0xProto memakai SIL Open Font License 1.1, teksnya ada di `public/font/`.
+- Alat di halaman Video dibuat orang lain dan tidak ikut di repo ini. Lisensinya ditulis di halaman itu. Daftar nama gaya cahaya terinspirasi [Reels @noa.vegaart](https://www.instagram.com/reel/DhSEb_Uo4en/). Penjelasan, prompt, dan gambarnya dibuat sendiri.
+- Lisensi kode: [MIT](LICENSE). Font Unbounded, Inter, dan 0xProto memakai SIL Open Font License 1.1, teksnya ada di `public/font/`. Huruf subtitle di `lib/font/` adalah Inter Bold yang dibuat dari berkas Inter yang sama.

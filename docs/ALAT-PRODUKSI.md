@@ -16,6 +16,8 @@ Halaman Bahan, Inbox, dan Alat memanggil skrip yang sudah ada di laptop. Skripny
     assets/slides-template.html
     scripts/check.mjs
     scripts/karakeep.mjs
+  .agents/skills/beginnerd-video/SKILL.md   opsional, disebut di perintah video
+  repos/pustaka-video/<nama>/       opsional, ditandai "Ada di laptop" di halaman Video
   repos/OpenContent/                repo ini
 ```
 
@@ -42,8 +44,32 @@ Keluaran Karakeep:
 
 Kalau masih ada hasil lain, baris pertamanya memuat `masih ada lagi`.
 
+## Alat video
+
+| Alat | Untuk | Dicari di |
+|---|---|---|
+| ffmpeg dan ffprobe | Periksa, sampul, rakit. Butuh versi dengan libass | `PATH` |
+| Python dengan `faster-whisper` | Subtitle otomatis | `OPENCONTENT_PYTHON`, lalu `repos/pustaka-video/.venv` di folder kerja, lalu `python/.venv` di repo ini |
+| Model Whisper `large-v3-turbo` | Subtitle otomatis | `OPENCONTENT_WHISPER`, lalu folder model reel-reader, lalu cache bawaan Hugging Face |
+| Python dengan `piper-tts` dan suara `id_*.onnx` | Suara sementara | `OPENCONTENT_SUARA`, lalu `repos/pustaka-video/model/piper`, lalu `python/model` |
+
+Memasangnya di repo ini, dengan Python 3.12:
+
+```bash
+python -m venv python/.venv
+python/.venv/bin/python -m pip install -r python/requirements.txt
+python/.venv/bin/python python/transkrip.py rekaman.mp4 hasil.json --unduh
+```
+
+Di Windows, ganti `bin/python` dengan `Scripts/python.exe`. Perintah ketiga mengunduh model sekitar 1,6 GB sekali saja. Papan sendiri tidak pernah mengunduh apa pun. Tutup dan buka lagi papannya setelah memasang.
+
+Suara Indonesia `id_ID-news_tts-medium` ada di [koleksi Piper](https://huggingface.co/rhasspy/piper-voices/tree/main/id/id_ID/news_tts/medium). Data latihnya berlisensi **CC BY-NC-SA 4.0**, jadi pakai untuk mengukur waktu naskah saja, bukan untuk konten yang tayang.
+
+Berkas yang dibuat di folder konten: `transkrip.json`, `subtitle.srt`, `subtitle-lama.srt` (versi sebelum dibuat ulang), `suara-sementara.wav`, `out/sampul.jpg`, dan `out/reels-siap.mp4`.
+
 ## Isi brief.md
 
+- **Naskah Reels:** baris tabel berisi waktu (`00:00–00:03`), visual, teks di layar, dan ucapan. Isi `...` dianggap kosong.
 - **Caption:** blok kode pertama setelah `## Caption`.
 - **Pinned comment:** blok kode pertama setelah `## Pinned Comment` atau `**Pinned Comment:**`.
 - **Alt text:** daftar bernomor di bawah `## Alt Text`, satu nomor per slide.
