@@ -61,7 +61,7 @@ export let tempat = laptop;
 export let papan = null;
 export let rev = null;
 export let berkas = "";
-export let agen = { cli: "papan.mjs", skill: false };
+export let agen = { cli: "papan.mjs", skill: false, video: false, pustaka: [] };
 export const kait = { gambar: () => {}, rusak: () => {} }; // diisi app.js
 
 export function pakaiContoh() { tempat = contoh(); }
@@ -127,6 +127,17 @@ export async function salin(teks, nama) {
   try { await navigator.clipboard.writeText(teks); kabar(`${nama} disalin.`); }
   catch { kabar("Browser menolak menyalin. Blok teksnya, lalu tekan Ctrl+C.", { gagal: true }); }
 }
+
+const tidur = (ms) => new Promise((r) => { setTimeout(r, ms); });
+export async function tunggu(jenis, id) {
+  for (;;) {
+    const { kerja } = await panggil("kerja");
+    if (!kerja || kerja.jenis !== jenis || kerja.id !== id) return null;
+    if (kerja.selesai) return kerja;
+    await tidur(1200);
+  }
+}
+export const hantu = (teks, jalan, kunci) => el("button", { type: "button", kelas: "hantu", onclick: jalan, "data-kunci": kunci }, teks);
 
 // Tombol dua langkah: tekan sekali untuk ditanya, sekali lagi untuk jalan.
 export function tombolYakin(teks, yakin, jalan) {

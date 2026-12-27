@@ -10,8 +10,9 @@ import { Gagal, lokasiBawaan, Simpanan } from "./lib/simpan.mjs";
 const PUBLIK = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 const TIPE = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-  ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
+  ".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
 };
+const TIPE_MEDIA = { ".mp4": "video/mp4", ".mov": "video/quicktime", ".webm": "video/webm", ".wav": "audio/wav", ".jpg": "image/jpeg" };
 const KODE = { bentrok: 409, alat: 400, "tidak-sah": 400, rusak: 422, hilang: 422 };
 const MAKS = 4 * 1024 * 1024;
 
@@ -25,6 +26,27 @@ async function badan(req) {
   }
   try { return JSON.parse(Buffer.concat(potongan).toString("utf8")); }
   catch { throw new Gagal("tidak-sah", "Data yang dikirim tidak bisa dibaca."); }
+}
+
+// Video dikirim sepotong-sepotong supaya bisa digeser tanpa memuat semuanya.
+function alirkan(req, res, berkas) {
+  const besar = fs.statSync(berkas).size;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? "");
+  let [awal, akhir] = [0, besar - 1];
+  if (m && (m[1] || m[2])) {
+    awal = m[1] ? Number(m[1]) : Math.max(0, besar - Number(m[2]));
+    if (m[1] && m[2]) akhir = Math.min(Number(m[2]), besar - 1);
+    if (awal > akhir) { res.writeHead(416, { "content-range": `bytes */${besar}` }); return res.end(); }
+  }
+  res.writeHead(m ? 206 : 200, {
+    "content-type": TIPE_MEDIA[path.extname(berkas).toLowerCase()] ?? "application/octet-stream", "content-length": akhir - awal + 1, "accept-ranges": "bytes",
+    ...(m && { "content-range": `bytes ${awal}-${akhir}/${besar}` }), "cache-control": "no-store", "x-content-type-options": "nosniff", "cross-origin-resource-policy": "same-origin",
+  });
+  if (besar === 0) return res.end();
+  const aliran = fs.createReadStream(berkas, { start: awal, end: akhir });
+  aliran.on("error", () => res.destroy());
+  res.on("close", () => aliran.destroy());
+  return aliran.pipe(res);
 }
 
 export function buatServer(simpanan, alat = new Alat(simpanan.berkas)) {
@@ -62,9 +84,9 @@ export function buatServer(simpanan, alat = new Alat(simpanan.berkas)) {
         if (rute === "GET /api/kerja") return kirim(200, { kerja: alat.kerja });
         if (rute === "GET /api/inbox") return kirim(200, await alat.inbox(url.searchParams.get("cari") ?? ""));
         if (rute === "GET /api/bahan") return kirim(200, alat.bahan(kartu(url.searchParams.get("id"))));
-        if (req.method === "POST" && ["/api/siapkan", "/api/buka", "/api/render", "/api/bedah"].includes(url.pathname)) {
-          const k = kartu((await badan(req))?.id);
-          return kirim(200, alat[url.pathname.slice(5)](k));
+        if (req.method === "POST" && ["/api/siapkan", "/api/buka", "/api/render", "/api/bedah", "/api/periksa", "/api/transkrip", "/api/subtitle", "/api/suara", "/api/rakit", "/api/sampul"].includes(url.pathname)) {
+          const { id, ...isi } = (await badan(req)) ?? {};
+          return kirim(200, await alat[url.pathname.slice(5)](kartu(id), isi));
         }
         return kirim(404, { pesan: "Tidak ada." });
       }
@@ -75,6 +97,12 @@ export function buatServer(simpanan, alat = new Alat(simpanan.berkas)) {
         if (!["same-origin", "none", undefined].includes(req.headers["sec-fetch-site"])) return kirim(403, "Ditolak.", "text/plain; charset=utf-8");
         const isi = alat.slide(kartu(`#${gambar[1]}`), gambar[2]);
         return isi ? kirim(200, isi, "image/png") : kirim(404, "Tidak ada.", "text/plain; charset=utf-8");
+      }
+      const media = /^\/media\/(\d{2,6})\/([^/]+)$/.exec(url.pathname);
+      if (media) {
+        if (!["same-origin", "none", undefined].includes(req.headers["sec-fetch-site"])) return kirim(403, "Ditolak.", "text/plain; charset=utf-8");
+        const f = alat.media(kartu(`#${media[1]}`), decodeURIComponent(media[2]));
+        return f ? alirkan(req, res, f) : kirim(404, "Tidak ada.", "text/plain; charset=utf-8");
       }
       const minta = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname);
       const berkas = path.join(PUBLIK, minta);

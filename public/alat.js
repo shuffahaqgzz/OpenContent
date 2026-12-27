@@ -63,6 +63,9 @@ export function tampilAlat() {
         baris("Karakeep", "Bahan ide di halaman Inbox.", status.karakeep, status.karakeep && el("span", { kelas: status.karakeepTerakhir === false ? "awas" : "tanda" }, { true: "Tersambung", false: "Tidak menjawab" }[status.karakeepTerakhir] ?? "Belum dicoba")),
         baris("reel-read", "Bedah sumber: caption dan transkrip dari tautan Instagram, YouTube, atau TikTok.", status.reel),
         baris("Template brief", "Siapkan folder: brief dan slide dari template, sudah terisi nomor, pilar, dan tanggal.", status.template),
+        baris("ffmpeg", "Memeriksa rekaman, mengambil sampul, dan merakit file siap unggah.", status.ffmpeg),
+        baris("Whisper", "Subtitle otomatis dari ucapan di rekaman.", status.transkrip),
+        baris("Piper", "Suara Indonesia sementara untuk mengukur waktu naskah.", status.suara),
         baris("Obsidian", "Buka brief dari menu Bahan.", status.obsidian),
         baris("render.mjs", "Render slide jadi PNG 1080×1350.", status.render),
         baris("check.mjs", "Memeriksa slide, brief, dan tautan setelah dirender.", status.cek),
@@ -70,6 +73,6 @@ export function tampilAlat() {
         baris("Instagram", "Unggahnya tetap lo lakukan sendiri. Papan tidak masuk ke akun lo.", true, el("a", { kelas: "hantu", href: "https://www.instagram.com/", target: "_blank", rel: "noopener noreferrer" }, "Buka Instagram")))),
     el("section", { kelas: "bagian", "aria-labelledby": "judul-fase2" }, el("h2", { id: "judul-fase2" }, "Nanti, setelah 12 konten"),
       el("p", { kelas: "redup" }, `Sekarang ${tayang} dari ${A.TUJUAN}. Dipasang satu per satu, dan belum tersambung ke papan.`),
-      el("ul", { kelas: "baris-daftar" }, [["ExifCleaner", "Hapus metadata sebelum unggah."], ["Postiz", "Jadwal dan unggah lintas Instagram, TikTok, dan X."], ["Remotion dan suara AI", "Video tanpa wajah dari template."]].map(([n, g]) => baris(n, g, false, el("span", { kelas: "redup" }, tayang >= A.TUJUAN ? "Boleh dipertimbangkan" : "Belum waktunya"))))),
+      el("ul", { kelas: "baris-daftar" }, [["ExifCleaner", "Hapus metadata foto. Untuk video sudah dilakukan saat merakit."], ["Postiz", "Jadwal dan unggah lintas Instagram, TikTok, dan X."]].map(([n, g]) => baris(n, g, false, el("span", { kelas: "redup" }, tayang >= A.TUJUAN ? "Boleh dipertimbangkan" : "Belum waktunya"))))),
   ];
 }

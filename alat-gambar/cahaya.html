@@ -1,0 +1,112 @@
+<!doctype html><meta charset="utf-8"><title>Gambar contoh gaya cahaya</title>
+<canvas id="c" width="720" height="900"></canvas><canvas id="k" width="360" height="450"></canvas>
+<script id="fs" type="x-shader/x-fragment">#version 300 es
+precision highp float; out vec4 o; uniform vec2 R;
+uniform vec3 kd,kc,rd1,rc1,rd2,rc2,k2d,k2c,amb,bg,gl; uniform float kk,yaw,lit,gr,beam,spot; uniform vec2 gp; uniform int gobo; uniform float lamp,expo;
+float el(vec3 p, vec3 r){ float a=length(p/r), b=length(p/(r*r)); return a*(a-1.)/b; }
+float cap(vec3 p, vec3 a, vec3 b, float r1, float r2){ vec3 pa=p-a, ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.); return length(pa-ba*h)-mix(r1,r2,h); }
+float smin(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
+float smax(float a,float b,float k){ return -smin(-a,-b,k); }
+vec2 u2(vec2 a, vec2 b){ return a.x<b.x?a:b; }
+vec2 map(vec3 q){
+  vec3 p=q; float cy=cos(yaw), sy=sin(yaw); p.xz=mat2(cy,sy,-sy,cy)*p.xz; vec3 s=vec3(abs(p.x),p.yz);
+  float d=el(p-vec3(0,.1,-.04),vec3(.40,.47,.45));
+  d=smin(d,el(p-vec3(0,-.2,.05),vec3(.3,.345,.345)),.16);
+  d=smin(d,el(s-vec3(.2,-.08,.27),vec3(.12,.1,.1)),.12);
+  d=smin(d,cap(s,vec3(.05,.135,.4),vec3(.24,.14,.315),.03,.025),.09);
+  d=smax(d,-(length(s-vec3(.155,.045,.475))-.09),.09);
+  d=smin(d,cap(p,vec3(0,.1,.4),vec3(0,-.09,.515),.028,.052),.06);
+  d=smin(d,length(s-vec3(.052,-.105,.455))-.034,.04);
+  d=smin(d,el(s-vec3(.0,-.232,.385),vec3(.105,.024,.045)),.03);
+  d=smin(d,el(p-vec3(0,-.28,.375),vec3(.088,.03,.048)),.025);
+  d=smax(d,-el(p-vec3(0,-.256,.44),vec3(.1,.006,.04)),.015);
+  d=smin(d,length(p-vec3(0,-.42,.3))-.085,.12);
+  d=smin(d,el(s-vec3(.405,.0,-.06),vec3(.045,.115,.075)),.04);
+  d=smin(d,cap(q,vec3(0,-.4,-.1),vec3(0,-.8,-.14),.185,.22),.1);
+  vec2 r=vec2(d,0.);
+  float lid=length(s-vec3(.155,.045,.335))-.078; r=u2(r,vec2(lid,p.y>.066||p.y<.022?0.:3.));
+  float cut=dot(p-vec3(0,.33,.25),normalize(vec3(0,-.75,.66))), h=smax(el(p-vec3(0,.17,-.09),vec3(.445,.475,.475)),cut,.06);
+  r=u2(r,vec2(h,2.));
+  float b=el(q-vec3(0,-1.2,-.14),vec3(.98,.58,.38)); b=smin(b,cap(q,vec3(-.66,-.92,-.14),vec3(.66,-.92,-.14),.16,.16),.25); b=smax(b,-(length((q-vec3(0,-.52,.12))*vec3(1,1.1,1))-.27),.05);
+  r=u2(r,vec2(b,1.)); return r; }
+vec3 nor(vec3 p){ vec2 e=vec2(.0015,0); return normalize(vec3(map(p+e.xyy).x-map(p-e.xyy).x,map(p+e.yxy).x-map(p-e.yxy).x,map(p+e.yyx).x-map(p-e.yyx).x)); }
+float sh(vec3 p, vec3 l, float k){ float t=.03,r=1.,ph=1e9; for(int i=0;i<90;i++){ float h=map(p+l*t).x; if(h<.0004) return 0.; float y=h*h/(2.*ph), d=sqrt(max(h*h-y*y,0.)); r=min(r,k*d/max(.0001,t-y)); ph=h; t+=clamp(h,.008,.12); if(t>4.) break; } r=clamp(r,0.,1.); return r*r*(3.-2.*r); }
+float ha(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5); }
+float no(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(ha(i),ha(i+vec2(1,0)),f.x),mix(ha(i+vec2(0,1)),ha(i+vec2(1,1)),f.x),f.y); }
+float go(vec3 p, vec3 l){ vec3 u=normalize(cross(l,vec3(0,1,.001))), v=cross(u,l); vec2 q=vec2(dot(p,u),dot(p,v));
+  if(gobo==1) return smoothstep(.32,.46,abs(fract(q.y*4.6)-.5)*2.);
+  if(gobo==2) return smoothstep(.38,.66,no(q*6.5+3.)*.65+no(q*14.)*.35);
+  if(gobo==3) return smoothstep(.0,.09,.17-abs(q.x+.13));
+  if(gobo==4){ vec2 w=abs(fract(q*vec2(1.05,.85)+vec2(.5,.35))-.5); return smoothstep(.02,.07,w.x)*smoothstep(.02,.07,w.y); }
+  return 1.; }
+vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
+vec3 ren(vec2 uv){
+  vec3 ro=vec3(0,-.16,4.6), rd=normalize(vec3(uv*.92,-4.)); float t=3.2; vec2 m=vec2(1); bool hit=false;
+  for(int i=0;i<140;i++){ m=map(ro+rd*t); if(m.x<.0007){hit=true;break;} t+=m.x*.8; if(t>7.) break; }
+  vec3 L=normalize(kd), col; 
+  if(hit){ vec3 p=ro+rd*t,n=nor(p),v=-rd; vec3 al=m.y<.5?vec3(.74,.66,.6):m.y<1.5?vec3(.12,.115,.12):m.y<2.5?vec3(.07,.06,.058):vec3(.82);
+    float sp=m.y<.5?.16:m.y<1.5?.02:m.y<2.5?.22:.9, g=m.y>2.5?90.:m.y<.5?18.:14.;
+    if(m.y>2.5){ vec3 e=p; float cy=cos(yaw), sy=sin(yaw); e.xz=mat2(cy,sy,-sy,cy)*e.xz; if(length(vec2(abs(e.x)-.155,e.y-.047))<.033) al=vec3(.03); }
+    float ao=clamp(.35+.65*map(p+n*.12).x/.12,0.,1.);
+    float w=kk<6.?.25:.05; float dl=clamp((dot(n,L)+w)/(1.+w),0.,1.); float s=sh(p+n*.022,L,kk)*go(p,L); s=mix(s,1.,kk<6.?.18:0.);
+    col=al*(amb*ao*(.75+.25*n.y)+kc*dl*s)+kc*s*sp*pow(max(dot(n,normalize(L+v)),0.),g)*dl;
+    vec3 L2=normalize(k2d); float s2=sh(p+n*.022,L2,8.)*max(dot(n,L2),0.); col+=k2c*s2*(al+sp*pow(max(dot(n,normalize(L2+v)),0.),g));
+    float f=pow(1.-max(dot(n,v),0.),2.6); col+=rc1*f*smoothstep(-.1,.75,dot(n,normalize(rd1)))*(.35+al)+rc2*f*smoothstep(-.1,.75,dot(n,normalize(rd2)))*(.35+al);
+  } else { float tw=(ro.z+.95)/-rd.z; vec3 p=ro+rd*tw; float r=length((p.xy-gp)*vec2(1,.85)); col=bg*(1.-.12*length(uv))+gl*exp(-r*r/(gr*gr));
+    if(lit>0.) col+=lit*kc*max(L.z,.12)*sh(p,L,kk)*go(p,L)*vec3(.62,.6,.58);
+    if(spot>0.) col+=spot*kc*smoothstep(.93,.8,length((p.xy-vec2(0,-.02))*vec2(1,.92)));
+    if(lamp>0.){ vec2 q=p.xy-gp; float a=smoothstep(.012,-.012,max(abs(q.x)-.14-.12*(.1-q.y),abs(q.y)-.13)); col=mix(col,gl*3.2,a*lamp); } }
+  if(beam>0.){ vec2 q=uv-vec2(kd.x*1.5,1.55); vec2 dr=normalize(vec2(-kd.x*1.2,-1.5)); float a=dot(q,dr),b=abs(dot(q,vec2(-dr.y,dr.x))); float w=.1+a*.24; float st=.72+.28*sin(dot(q,vec2(-dr.y,dr.x))/max(a,.1)*42.); col+=beam*kc*smoothstep(w,w*.35,b)*st*exp(-a*.55); }
+  return col; }
+void main(){ vec3 c=vec3(0); for(int i=0;i<4;i++){ vec2 q=gl_FragCoord.xy+vec2(i&1,i>>1)*.5; vec2 uv=(q-.5*R)/R.y*2.*.93; c+=aces(ren(uv)*expo*.62);} c/=4.; c=pow(c,vec3(1./2.2)); c+=(ha(gl_FragCoord.xy)-.5)*.012; o=vec4(c,1); }
+</script>
+<script>
+const S = { kd:[-.5,.5,.8], kc:[0,0,0], kk:12, rd1:[1,.3,-.4], rc1:[0,0,0], rd2:[-1,.3,-.4], rc2:[0,0,0], k2d:[1,.1,.4], k2c:[0,0,0], amb:[.03,.03,.03], bg:[.01,.01,.011], gl:[0,0,0], gp:[0,0], gr:1, yaw:0, lit:0, beam:0, spot:0, gobo:0, lamp:0, expo:1 };
+const a = (n, w=[1,1,1]) => w.map((x) => x*n), H=[1,.8,.62], O=[1,.52,.2], B=[.42,.62,1];
+const GAYA = {
+  "high-key":{kd:[-.3,.35,1],kc:a(1.7),kk:2.5,amb:a(1.35),bg:a(3.2),expo:1.25},
+  "low-key":{kd:[-.75,.42,.6],kc:a(2.4,H),kk:7,amb:a(.014,H),bg:a(.004,H),rc1:a(.3,H)},
+  "rembrandt":{kd:[-.72,.7,.66],kc:a(3.4,H),kk:18,amb:a(.045,H),bg:a(.014,H),gl:a(.05,H),gp:[.5,.1],gr:.9},
+  "butterfly":{kd:[0,.82,.9],kc:a(2.8),kk:12,amb:a(.22),bg:a(.09),gl:a(.18),gr:.9},
+  "split":{kd:[-1,.05,.02],kc:a(3.6),kk:22,amb:a(.008),bg:a(.004)},
+  "loop":{kd:[-.5,.46,.95],kc:a(2.6,[1,.94,.87]),kk:12,amb:a(.2),bg:a(.1),gl:a(.1),gp:[.4,.2]},
+  "broad":{yaw:.5,kd:[-.75,.4,.75],kc:a(2.6,[1,.94,.87]),kk:9,amb:a(.09),bg:a(.08),gl:a(.08),gp:[-.5,0]},
+  "short":{yaw:.5,kd:[1,.4,.35],kc:a(3.1,[1,.94,.87]),kk:9,amb:a(.05),bg:a(.03),gl:a(.06),gp:[-.6,0]},
+  "chiaroscuro":{kd:[-.8,.75,.32],kc:a(5.4,H),kk:26,amb:a(.002),bg:a(.0008)},
+  "silhouette":{amb:a(.003),bg:a(.2,[1,.4,.1]),gl:a(1.5,[1,.42,.1]),gp:[0,.1],gr:1},
+  "rim":{kd:[0,.2,1],kc:a(.14),kk:4,amb:a(.012),rc1:a(5),rc2:a(5),bg:a(.004)},
+  "hard":{kd:[-.55,.5,.8],kc:a(3.1),kk:220,amb:a(.09),bg:a(.05),lit:.55},
+  "soft":{kd:[-.55,.4,.9],kc:a(1.9,[1,.96,.91]),kk:2,amb:a(.36),bg:a(.26),gl:a(.12),gp:[-.6,.4]},
+  "bounce":{kd:[1,.05,.6],kc:a(1.35,[1,.88,.74]),kk:1.8,amb:a(.36,[1,.92,.82]),bg:a(.28,[1,.9,.78]),gl:a(.6,[1,.9,.78]),gp:[1.3,.2],gr:.9},
+  "top":{kd:[0,1,.36],kc:a(3.4),kk:16,amb:a(.02),bg:a(.004)},
+  "under":{kd:[0,-.95,.62],kc:a(2.6,[1,.93,.84]),kk:14,amb:a(.008),bg:a(.004)},
+  "golden-hour":{kd:[.75,.2,.55],kc:a(1.7,[1,.52,.2]),kk:3,amb:a(.2,[1,.62,.4]),rd1:[1,.4,-.3],rc1:a(9,[1,.55,.2]),bg:a(.28,[1,.38,.12]),gl:a(1.8,[1,.5,.14]),gp:[.85,.4],gr:.75},
+  "blue-hour":{kd:[-.2,.7,.8],kc:a(.6,B),kk:2,amb:a(.33,B),bg:a(.14,[.22,.4,1]),gl:a(.9,[1,.55,.25]),gp:[.74,-.05],gr:.1},
+  "day-for-night":{kd:[.5,.8,.5],kc:a(.95,B),kk:60,amb:a(.05,B),bg:a(.025,B),lit:.22},
+  "moonlight":{kd:[.7,.9,-.1],kc:a(1.1,[.6,.76,1]),kk:14,amb:a(.022,B),rd1:[.9,.6,-.3],rc1:a(4,[.6,.76,1]),bg:a(.004,B),gl:a(.03,B),gp:[.7,.8]},
+  "window":{kd:[-1,.22,.55],kc:a(2.5,[.93,.97,1]),kk:4,amb:a(.05),bg:a(.02),lit:.12,gl:a(.5,[.93,.97,1]),gp:[-1.05,.35],gr:.45},
+  "practical":{kd:[.85,.12,.5],kc:a(2,[1,.62,.3]),kk:6,amb:a(.035,H),bg:a(.01,H),gl:a(.6,[1,.55,.22]),gp:[.76,.12],gr:.34,lamp:1},
+  "firelight":{kd:[.35,-.6,.8],kc:a(2.6,[1,.36,.08]),kk:7,amb:a(.02,[1,.4,.15]),bg:a(.005,O),gl:a(.4,[1,.3,.06]),gp:[.6,-1],gr:.7},
+  "blinds":{kd:[-.55,.38,.85],kc:a(3.3,H),kk:120,amb:a(.05,H),bg:a(.03,H),lit:.42,gobo:1},
+  "dappled":{kd:[-.35,.7,.85],kc:a(2.4,[1,.93,.74]),kk:20,amb:a(.32,[.9,1,.82]),bg:a(.09,[.75,1,.62]),lit:.16,gobo:2},
+  "volumetric":{kd:[-.75,.95,.32],kc:a(2.4,[1,.95,.86]),kk:14,amb:a(.075),bg:a(.012),beam:.1},
+  "flat":{kd:[0,.05,1],kc:a(1.5),kk:2,amb:a(.55),bg:a(.4)},
+  "neon":{kd:[-1,.1,.3],kc:a(1.7,[1,.05,.5]),kk:9,k2d:[1,.1,.25],k2c:a(1.35,[.03,.6,1]),amb:a(.02,[.6,.3,1]),bg:a(.008,[.5,.2,1]),gl:a(.14,[.8,.08,.9]),gp:[-.9,.2],gr:.7},
+  "teal-orange":{kd:[-.75,.4,.75],kc:a(2.5,[1,.5,.2]),kk:9,amb:a(.08,[.1,.75,.8]),bg:a(.06,[.05,.75,.8]),gl:a(.1,[.05,.8,.85]),gp:[.5,.3],rd1:[1,.2,-.3],rc1:a(1.6,[.1,.85,.95])},
+  "mono-red":{kd:[-.6,.4,.7],kc:a(2.6,[1,.012,.02]),kk:8,amb:a(.05,[1,.012,.02]),bg:a(.05,[1,.006,.012]),gl:a(.3,[1,.006,.02]),gp:[.5,.2],gr:.9},
+  "screen-glow":{kd:[0,-.28,1],kc:a(.95,[.55,.76,1]),kk:5,amb:a(.006,B),bg:a(.0015,B)},
+  "passing":{kd:[-.55,.3,.8],kc:a(3.4,[1,.7,.4]),kk:16,amb:a(.045,B),bg:a(.015,B),gobo:3,lit:.12},
+  "strobe":{kd:[.12,.16,1],kc:a(6,[.86,.94,1]),kk:200,amb:a(.2),bg:a(.12),lit:.65},
+  "theatrical":{kd:[0,.8,.68],kc:a(3,[1,.95,.85]),kk:18,amb:a(.03),bg:a(.0015),spot:.028,beam:.03},
+};
+window.ID = Object.keys(GAYA);
+const gl=document.getElementById("c").getContext("webgl2",{preserveDrawingBuffer:true}), P=gl.createProgram();
+for(const [t,s] of [[gl.VERTEX_SHADER,`#version 300 es
+void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); gl_Position=vec4(p,0,1);} `],[gl.FRAGMENT_SHADER,document.getElementById("fs").textContent.trim()]]){ const x=gl.createShader(t); gl.shaderSource(x,s); gl.compileShader(x); if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(P,x); }
+gl.linkProgram(P); if(!gl.getProgramParameter(P,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P)); gl.useProgram(P);
+window.gambar = (id, lebar=360) => { const w=lebar*2,h=lebar*2.5; if(gl.canvas.width!==w){gl.canvas.width=w;gl.canvas.height=h;} gl.viewport(0,0,w,h); const u=(n)=>gl.getUniformLocation(P,n); gl.uniform2f(u("R"),w,h);
+  for(const [n,v] of Object.entries({...S,...GAYA[id]})){ if(n==="gobo") gl.uniform1i(u(n),v); else if(Array.isArray(v)) gl["uniform"+v.length+"f"](u(n),...v); else gl.uniform1f(u(n),v); }
+  gl.enable(gl.SCISSOR_TEST); for(let y=0;y<h;y+=90){ gl.scissor(0,y,w,90); gl.drawArrays(gl.TRIANGLES,0,3); gl.finish(); }
+  const k=document.getElementById("k"),x=k.getContext("2d"); k.width=lebar; k.height=h/2; x.imageSmoothingQuality="high"; x.drawImage(gl.canvas,0,0,k.width,k.height); return k.toDataURL("image/webp",.82); };
+const minta=new URLSearchParams(location.search).get("gaya"); if(minta) gambar(minta);
+</script>
