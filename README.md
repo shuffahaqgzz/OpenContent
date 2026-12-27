@@ -10,7 +10,7 @@ Papan konten mingguan yang jalan di laptop sendiri. Tanpa akun, tanpa database o
 
 ![Papan dengan jadwal minggu ini dan empat kolom status](docs/gambar/papan.png)
 
-Dibuat untuk [BeginNerd](https://github.com/shuffahaqgzz/BeginNerd): satu orang, tiga konten Instagram per minggu. Statusnya masih versi awal (0.2.0) dan baru dicoba di Windows 11.
+Dibuat untuk [BeginNerd](https://github.com/shuffahaqgzz/BeginNerd): satu orang, tiga konten Instagram per minggu. Statusnya masih versi awal (0.3.0) dan baru dicoba di Windows 11.
 
 ## Mulai
 
@@ -31,7 +31,9 @@ Papan muncul di browser. Biarkan jendela terminalnya terbuka selama papan dipaka
 | Papan | Jadwal Senin, Rabu, Jumat dan empat kolom: Ide, Dikerjakan, Siap tayang, Tayang. Ada pengingat mencatat hasil tiga hari setelah tayang | Tidak |
 | Kalender | Satu bulan. Seret konten ke tanggal lain untuk memindah jadwal | Tidak |
 | Video | 34 gaya cahaya untuk orang bicara ke kamera, lengkap dengan prompt video AI dan cara menirunya dengan lampu sungguhan. Ada juga teleprompter dan perintah siap tempel untuk sepuluh alat gerak dan animasi | Tidak |
-| Hasil | Hitungan menuju 12 konten, angka per minggu, dan rata-rata per pilar. Angkanya diisi sendiri | Tidak |
+| Referensi | Akun pantauan dan konten orang lain yang terbukti berhasil: rasio performa, hook, pola, dan pembeda versi sendiri | Tidak |
+| Sortir | Nilai tiap referensi, lalu jadikan tiga teratas kartu | Tidak |
+| Hasil | Hitungan menuju 12 konten, angka per minggu, dan rata-rata per pilar. Angkanya diisi sendiri, dan hasilnya bisa dikirim balik ke Referensi | Tidak |
 | Bahan | Carousel: slide, caption, pinned comment, dan alt text, disalin sekali klik. Reels: dari naskah sampai video siap unggah | Ya |
 | Inbox | Bahan RSS dari [Karakeep](https://github.com/karakeep-app/karakeep), bisa dijadikan ide | Ya |
 | Alat | Status alat produksi di laptop | Ya |
@@ -41,6 +43,17 @@ Papan muncul di browser. Biarkan jendela terminalnya terbuka selama papan dipaka
 Papan ini tidak mengunggah ke Instagram dan tidak masuk ke akun mana pun.
 
 ![Kalender satu bulan](docs/gambar/kalender.png)
+
+## Dari referensi sampai jadi kartu
+
+Alurnya memakai FLSR (Finding, Listing, Sorting, Recreating), metode dari Oka Pangestu (BukanCumaPosting).
+
+1. **Finding:** catat akun pantauan dan rata-rata angkanya, atau simpan bahan dari Inbox jadi referensi.
+2. **Listing:** isi angka, hook, dan polanya. Rasio dihitung dari angka konten dibagi rata-rata akunnya. Tautan Instagram, YouTube, dan TikTok bisa dibedah otomatis kalau reel-read terpasang.
+3. **Sorting:** beri nilai 0–2 untuk pilar, bukti, kemudahan, dan pembeda. Performa dinilai dari rasionya. Yang lolos bernilai 7 ke atas dari 10, dan pilar, bukti, serta pembeda tidak boleh 0.
+4. **Recreating:** jadikan kartu. Pola dan pembedanya ikut tertulis di `brief.md`.
+
+Skor dan batas angkanya buatan papan ini, bukan aturan FLSR. Ubah di bagian atas [public/flsr.js](public/flsr.js). Yang dipakai ulang adalah polanya, bukan kalimat, gambar, atau video orang lain.
 
 ## Reels, dari naskah sampai siap unggah
 
@@ -55,7 +68,7 @@ Yang wajib hanya [ffmpeg](https://ffmpeg.org). Subtitle otomatis dan suara semen
 
 ## Data lo
 
-- Semua tersimpan di satu file, `papan.json`. Lokasinya ditulis di terminal dan di menu **Cadangan**.
+- Semua tersimpan di dua file, `papan.json` dan `referensi.json`. Lokasinya ditulis di terminal dan di menu **Cadangan**.
 - Bawaannya di `data/papan.json`, yang tidak ikut ke git. Lokasi lain: isi variabel `PAPAN_DATA`.
 - Tiap perubahan membuat cadangan: 30 terbaru, ditambah satu per hari untuk 60 hari.
 - Cadangan itu ada di laptop yang sama. Unduh sesekali lewat menu **Cadangan** dan simpan di tempat lain.
@@ -76,9 +89,11 @@ node papan.mjs ubah "#06" status=siap brief=ya visual=ya caption=ya
 
 Kerjakan Reels: `node papan.mjs reels "#06" periksa`, lalu `transkrip` dan `rakit`. Baca dan betulkan `subtitle.srt` sebelum merakit.
 
+Referensi: `node papan.mjs referensi` untuk daftarnya, `node papan.mjs sortir` untuk urutan nilainya, lalu `node papan.mjs referensi kartu R01` untuk menjadikannya kartu.
+
 Prompt gaya cahaya: `node papan.mjs cahaya` untuk daftarnya, lalu `node papan.mjs cahaya rembrandt ucapan="..."`.
 
-Jangan menyunting `papan.json` langsung. Perintah ini memeriksa isian dan membuat cadangan.
+Jangan menyunting `papan.json` atau `referensi.json` langsung. Perintah ini memeriksa isian dan membuat cadangan.
 
 ## Versi contoh
 

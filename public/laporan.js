@@ -1,10 +1,11 @@
 // Halaman Kalender dan Hasil.
 import * as A from "./aturan.js";
-import { $, el, hariIni, jalankan, kait, papan, pilar, tgl } from "./inti.js";
+import { $, el, hantu, hariIni, jalankan, kait, papan, pilar, tgl } from "./inti.js";
+import { dariHasil, rasioSendiri, tambahReferensi } from "./flsr.js";
+import { gudang, ubahGudang } from "./gudang.js";
 import { bukaKartu, bukaPilih } from "./kartu.js";
 import { angkat, diangkat, tombolJudul } from "./papan.js";
-
-const hantu = (teks, jalan, kunci, lain = {}) => el("button", { type: "button", kelas: "hantu", onclick: jalan, "data-kunci": kunci, ...lain }, teks);
+import { bukaReferensi } from "./referensi.js";
 
 // ---------- kalender ----------
 let awalBulan = `${hariIni().slice(0, 7)}-01`;
@@ -63,18 +64,18 @@ const tabel = (judul, kepala, baris) => el("div", { kelas: "gulung", tabindex: "
 export function tampilHasil(kini) {
   const r = A.rekap(papan);
   const ini = A.seninDari(kini);
-  const minggu = r.minggu.some((m) => m.senin === ini) ? r.minggu : [{ senin: ini, tayang: 0, dicatat: 0, saves: 0, shares: 0, dm: 0, angka: null }, ...r.minggu].sort((a, b) => b.senin.localeCompare(a.senin));
+  const minggu = r.minggu.some((m) => m.senin === ini) ? r.minggu : [{ senin: ini, tayang: 0, dicatat: 0, tayangan: null, saves: 0, shares: 0, dm: 0, angka: null }, ...r.minggu].sort((a, b) => b.senin.localeCompare(a.senin));
   const sedikit = r.pilar.some((p) => p.dicatat < 3);
-  const pola = (nama, daftar) => tabel(`Rata-rata per ${nama}`, [nama[0].toUpperCase() + nama.slice(1), "Tayang", "Saves", "Shares", "DM"],
-    daftar.map((p) => [p.nama, angka(p.tayang), angka(p.saves), angka(p.shares), angka(p.dm)]));
+  const pola = (nama, daftar) => tabel(`Rata-rata per ${nama}`, [nama[0].toUpperCase() + nama.slice(1), "Tayang", "Tayangan", "Saves", "Shares", "DM"],
+    daftar.map((p) => [p.nama, angka(p.tayang), angka(p.tayangan), angka(p.saves), angka(p.shares), angka(p.dm)]));
   return [
     el("section", { kelas: "bagian", "aria-labelledby": "judul-hasil" }, el("h2", { id: "judul-hasil" }, `${r.tayang} dari ${A.TUJUAN} konten tayang`),
       el("div", { kelas: "takik", "aria-hidden": "true" }, Array.from({ length: A.TUJUAN }, (_, i) => el("span", { kelas: i < r.tayang ? "isi" : "" }))),
       el("p", { kelas: "redup" }, r.tayang >= A.TUJUAN ? "Ritme Fase 1 sudah tercapai. Alat Fase 2 boleh mulai dipertimbangkan satu per satu." : `Alat Fase 2 baru dipertimbangkan setelah ${A.TUJUAN} konten tayang.`)),
     el("section", { kelas: "bagian", "aria-labelledby": "judul-mingguan" }, el("h2", { id: "judul-mingguan" }, "Per minggu"),
-      tabel("Hasil per minggu", ["Minggu", "Tayang", "Saves", "Shares", "DM", ...A.ANGKA_MINGGU.map((a) => a.nama), ""], minggu.map((m) => [
+      tabel("Hasil per minggu", ["Minggu", "Tayang", "Tayangan", "Saves", "Shares", "DM", ...A.ANGKA_MINGGU.map((a) => a.nama), ""], minggu.map((m) => [
         `${tgl(m.senin, { day: "numeric", month: "short" })} – ${tgl(A.tambahHari(m.senin, 6), { day: "numeric", month: "short", year: "numeric" })}`,
-        m.dicatat < m.tayang ? `${m.tayang} (${m.tayang - m.dicatat} belum dicatat)` : angka(m.tayang),
+        m.dicatat < m.tayang ? `${m.tayang} (${m.tayang - m.dicatat} belum dicatat)` : angka(m.tayang), angka(m.tayangan),
         ...["saves", "shares", "dm"].map((f) => (m.dicatat ? angka(m[f]) : "–")), ...A.ANGKA_MINGGU.map((a) => angka(m.angka?.[a.id] ?? null)),
         hantu(m.angka ? "Ubah" : "Catat", () => bukaMinggu(m), `minggu-${m.senin}`, { "aria-label": `${m.angka ? "Ubah" : "Catat"} angka minggu ${tgl(m.senin, { day: "numeric", month: "long" })}` })]))),
     r.tayang > 0 && el("section", { kelas: "bagian", "aria-labelledby": "judul-pola" }, el("h2", { id: "judul-pola" }, "Rata-rata per konten"),
@@ -82,10 +83,15 @@ export function tampilHasil(kini) {
     el("section", { kelas: "bagian", "aria-labelledby": "judul-teratas" }, el("h2", { id: "judul-teratas" }, "Paling banyak disimpan dan dibagikan"),
       r.teratas.length ? el("ul", { kelas: "baris-daftar" }, r.teratas.slice(0, 5).map((k) => {
         const anak = papan.kartu.find((x) => x.asal === k.id);
-        return el("li", {}, el("div", {}, tombolJudul(k, "atas"), el("p", { kelas: "meta" }, `${k.id}, ${pilar(k.pilar).pendek}. Saves ${angka(k.hasil.saves)}, shares ${angka(k.hasil.shares)}, DM ${angka(k.hasil.dm)}.`)),
+        const sendiri = rasioSendiri(papan, k);
+        const rujukan = gudang?.referensi.find((r) => r.dari === k.id);
+        return el("li", {}, el("div", {}, tombolJudul(k, "atas"), el("p", { kelas: "meta" }, `${k.id}, ${pilar(k.pilar).pendek}. ${k.hasil.tayangan === undefined ? "" : `Tayangan ${angka(k.hasil.tayangan)}${sendiri ? ` (rasio ${angka(sendiri.rasio)})` : ""}, `}saves ${angka(k.hasil.saves)}, shares ${angka(k.hasil.shares)}, DM ${angka(k.hasil.dm)}.`)),
+          el("div", { kelas: "jejer" }, rujukan ? hantu(`Lihat ${rujukan.id}`, () => bukaReferensi(rujukan.id), `rujuk-${k.id}`) : gudang && hantu("Kirim ke Referensi", () => {
+            let id; ubahGudang((g) => { const h = tambahReferensi(g, dariHasil(papan, k)); id = h.id; return h.gudang; }, () => `${id} dibuat dari ${k.id}.`);
+          }, `rujuk-${k.id}`, { "aria-label": `Kirim ke Referensi: ${k.judul}` }),
           anak ? hantu(`Lihat ${anak.id}`, () => bukaKartu(anak.id), `anak-${k.id}`) : k.format !== "Reels" && hantu("Jadikan ide Reels", () => {
             let id; jalankan((p) => { const h = A.jadikanReels(p, k.id); id = h.id; return h.papan; }, () => `${id} dibuat di kolom Ide.`);
-          }, `reels-${k.id}`, { "aria-label": `Jadikan ide Reels: ${k.judul}` }));
+          }, `reels-${k.id}`, { "aria-label": `Jadikan ide Reels: ${k.judul}` })));
       })) : el("p", { kelas: "redup" }, "Belum ada hasil yang dicatat. Hasil diisi tiga hari setelah konten tayang.")),
   ];
 }

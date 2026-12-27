@@ -30,7 +30,9 @@ Folder dianggap folder kerja kalau file datanya ada di folder bernama `konten` y
 | Render | `node scripts/render.mjs slides <slides.html> <folder out>` | Membuat `slide-01.png`, `slide-02.png`, dan seterusnya. Gagal berarti kode keluar selain 0 |
 | Pemeriksa | `node …/check.mjs <folder konten>` | Hasil ditulis baris per baris. Kode keluar 0 berarti lolos |
 | Karakeep | `node …/karakeep.mjs search "<kata cari>" 40` | Format di bawah. Skrip ini yang memegang kunci API |
-| reel-read | `python ~/.local/share/reel-reader/reel_read.py <tautan>`, dengan Python di `.venv` folder yang sama | JSON berisi `ok`, `out` (folder hasil), dan `info.description`. Transkrip di `transcript.txt` dalam folder hasil |
+| reel-read | `python ~/.local/share/reel-reader/reel_read.py <tautan>`, dengan Python di `.venv` folder yang sama | JSON berisi `ok`, `out` (folder hasil), dan `info.description`. Untuk mengisi referensi: `info.uploader`, `info.duration`, dan `info.upload_date` (tahunbulanhari), boleh tidak ada. Transkrip di `transcript.txt` dalam folder hasil |
+
+Kalau template brief punya baris `- **Pola yang dipakai ulang` dan `- **Pembeda`, isinya diambil dari referensi yang dijadikan kartu.
 
 Keluaran Karakeep:
 

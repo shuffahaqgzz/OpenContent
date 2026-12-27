@@ -11,7 +11,7 @@ export const el = (tag, isi = {}, ...anak) => {
     else if (k in n && k !== "draggable") n[k] = v;
     else n.setAttribute(k, v === true ? "" : v);
   }
-  n.append(...anak.flat().filter((a) => a !== null && a !== undefined && a !== false));
+  n.append(...anak.flat(Infinity).filter((a) => a !== null && a !== undefined && a !== false));
   return n;
 };
 
@@ -42,7 +42,7 @@ export async function panggil(jalan, metode = "GET", kirim) {
 const laptop = {
   baca: () => panggil("papan"),
   simpan: (papan, rev) => panggil("papan", "PUT", { papan, rev }),
-  cadangan: async () => (await panggil("cadangan")).cadangan,
+  cadangan: async (untuk = "papan") => (await panggil(`cadangan?untuk=${untuk}`)).cadangan,
   pulihkan: (isi) => panggil("pulihkan", "POST", isi),
 };
 function contoh() {
@@ -61,7 +61,7 @@ export let tempat = laptop;
 export let papan = null;
 export let rev = null;
 export let berkas = "";
-export let agen = { cli: "papan.mjs", skill: false, video: false, pustaka: [] };
+export let agen = { cli: "papan.mjs", skill: false, video: false, bedahVideo: false, pustaka: [] };
 export const kait = { gambar: () => {}, rusak: () => {} }; // diisi app.js
 
 export function pakaiContoh() { tempat = contoh(); }
@@ -137,7 +137,7 @@ export async function tunggu(jenis, id) {
     await tidur(1200);
   }
 }
-export const hantu = (teks, jalan, kunci) => el("button", { type: "button", kelas: "hantu", onclick: jalan, "data-kunci": kunci }, teks);
+export const hantu = (teks, jalan, kunci, lain = {}) => el("button", { type: "button", kelas: "hantu", onclick: jalan, "data-kunci": kunci, ...lain }, teks);
 
 // Tombol dua langkah: tekan sekali untuk ditanya, sekali lagi untuk jalan.
 export function tombolYakin(teks, yakin, jalan) {

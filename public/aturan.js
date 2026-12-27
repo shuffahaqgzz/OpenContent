@@ -120,7 +120,7 @@ export function periksaKartu(k) {
   if (!objek(k.cek) || CEK.some((c) => typeof k.cek[c.id] !== "boolean")) catat("checklist tidak lengkap");
   if (k.hasil !== null && (!objek(k.hasil) || !["saves", "shares", "dm"].every((f) => bulat(k.hasil[f])))) {
     catat("hasil tayang harus berupa angka bulat, minimal 0");
-  }
+  } else if (k.hasil?.tayangan !== undefined && !bulat(k.hasil.tayangan)) catat("tayangan harus berupa angka bulat, minimal 0");
   if (typeof k.tautan === "string" && k.tautan !== "" && !/^https:\/\/\S+$/.test(k.tautan)) catat("tautan postingan harus diawali https://");
   if (k.asal !== "" && !/^#\d{2,6}$/.test(k.asal ?? "x")) catat("asal kartu tidak dikenal");
   if (!["", "ya", "tidak"].includes(k.ulang)) catat("pilihan repurpose tidak dikenal");
@@ -222,7 +222,8 @@ export function rekap(papan) {
   const kelompok = (daftar) => {
     const n = daftar.filter((k) => k.hasil);
     const rata = (f) => (n.length ? Math.round((jumlah(n, f) / n.length) * 10) / 10 : null);
-    return { tayang: daftar.length, dicatat: n.length, saves: rata("saves"), shares: rata("shares"), dm: rata("dm") };
+    const t = n.filter((k) => k.hasil.tayangan !== undefined);
+    return { tayang: daftar.length, dicatat: n.length, tayangan: t.length ? Math.round(jumlah(t, "tayangan") / t.length) : null, saves: rata("saves"), shares: rata("shares"), dm: rata("dm") };
   };
   const minggu = new Map(Object.keys(papan.mingguan).map((s) => [s, []]));
   for (const k of tayang) { const s = seninDari(k.tanggal); minggu.set(s, [...(minggu.get(s) ?? []), k]); }
@@ -233,7 +234,8 @@ export function rekap(papan) {
     format: FORMAT.map((f) => ({ id: f, nama: f, ...kelompok(tayang.filter((k) => k.format === f)) })).filter((x) => x.tayang),
     minggu: [...minggu].sort(([a], [b]) => b.localeCompare(a)).map(([senin, daftar]) => {
       const n = daftar.filter((k) => k.hasil);
-      return { senin, tayang: daftar.length, dicatat: n.length, saves: jumlah(n, "saves"), shares: jumlah(n, "shares"), dm: jumlah(n, "dm"), angka: papan.mingguan[senin] ?? null };
+      const t = n.filter((k) => k.hasil.tayangan !== undefined);
+      return { senin, tayang: daftar.length, dicatat: n.length, tayangan: t.length ? jumlah(t, "tayangan") : null, saves: jumlah(n, "saves"), shares: jumlah(n, "shares"), dm: jumlah(n, "dm"), angka: papan.mingguan[senin] ?? null };
     }),
     teratas: tayang.filter((k) => k.hasil).sort((a, b) => (b.hasil.saves + b.hasil.shares) - (a.hasil.saves + a.hasil.shares)),
   };
