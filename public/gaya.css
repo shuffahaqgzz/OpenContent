@@ -119,8 +119,8 @@ a { color: var(--merah-teks); text-underline-offset: 3px; }
 .salah { color: var(--merah-teks); }
 .kaki-dialog { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .tempel { position: sticky; bottom: 0; display: grid; gap: 12px; margin: 0 -24px; padding: 14px 24px; background: var(--dasar); border-top: 1px solid var(--garis); }
-#belum-simpan { border: 1px solid var(--merah); padding: 14px 16px; justify-content: flex-end; }
-#belum-simpan p { margin-right: auto; }
+#belum-simpan, .belum-simpan { border: 1px solid var(--merah); padding: 14px 16px; justify-content: flex-end; }
+#belum-simpan p, .belum-simpan p { margin-right: auto; }
 .baris-daftar { border-top: 1px solid var(--garis-halus); }
 .baris-daftar li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--garis-halus); }
 .baris-daftar li > div { min-width: 0; overflow-wrap: anywhere; }
@@ -262,3 +262,21 @@ dialog.penuh[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .tp-atur .isian { width: 220px; }
 input[type="range"] { accent-color: var(--kapur); min-height: 32px; padding: 0; border: 0; }
 @media (max-width: 720px) { .rekaman { grid-template-columns: minmax(0, 1fr); } .naskah li { grid-template-columns: minmax(0, 1fr); gap: 4px; } .tp-atur .isian { width: 100%; } }
+
+ol.baris-daftar { margin: 0; padding: 0; list-style: none; }
+.empat.hasil-konten { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.lipat { border-top: 1px solid var(--garis-halus); border-bottom: 1px solid var(--garis-halus); }
+.lipat summary { padding: 14px 0; font-weight: 600; cursor: pointer; }
+.dalam-lipat { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; padding: 4px 0 20px; }
+.angka.menonjol { color: var(--putih); }
+.baris-daftar > li > .angka { white-space: nowrap; }
+.daftar-kandidat { display: grid; gap: 20px; }
+.kandidat { display: grid; gap: 16px; padding: 18px 20px; border: 1px solid var(--garis); }
+.kepala-kandidat { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.total { font-size: 1.125rem; color: var(--putih); }
+.kandidat select { text-overflow: ellipsis; }
+@media (max-width: 720px) {
+  .kandidat .empat, .dalam-lipat { grid-template-columns: minmax(0, 1fr); }
+  .baris-daftar li:has(> .jejer) { flex-direction: column; align-items: flex-start; }
+}
+.baris-saring { margin-bottom: 14px; }

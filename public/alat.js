@@ -1,12 +1,14 @@
 // Halaman Inbox (Karakeep) dan Alat.
 import * as A from "./aturan.js";
-import { agen, el, kait, panggil, papan, pilar, salin, tempat, tgl } from "./inti.js";
+import { agen, el, hantu, kait, panggil, papan, pilar, salin, tempat, tgl } from "./inti.js";
+import { gudang } from "./gudang.js";
 import { bukaKartu } from "./kartu.js";
+import { bukaReferensi } from "./referensi.js";
 
-const hantu = (teks, jalan, kunci, lain = {}) => el("button", { type: "button", kelas: "hantu", onclick: jalan, "data-kunci": kunci, ...lain }, teks);
 const hanyaLaptop = (judul, isi) => [el("section", { kelas: "bagian tumpuk" }, el("h2", {}, judul), el("p", {}, isi), el("p", { kelas: "redup" }, "Bagian ini hanya jalan di laptop pemilik papan, jadi tidak ada di versi contoh."))];
 
 // ---------- inbox ----------
+const tebakPlatform = (url) => [["Instagram", /instagram\.com/], ["TikTok", /tiktok\.com/], ["YouTube", /youtube\.com|youtu\.be/], ["X", /\/\/(www\.)?(x|twitter)\.com/]].find(([, p]) => p.test(url))?.[0] ?? "Lainnya";
 let inbox = null; // null = belum dimuat
 let cari = "";
 let nomor = 0;
@@ -28,15 +30,18 @@ export function tampilInbox() {
   return [el("section", { kelas: "bagian", "aria-labelledby": "judul-inbox" },
     el("div", { kelas: "kepala-bagian" }, el("h2", { id: "judul-inbox" }, "Inbox Karakeep"),
       el("form", { kelas: "kanan saring cari-inbox", onsubmit: (e) => { e.preventDefault(); muatInbox(); } }, kotak, el("button", { type: "submit", kelas: "hantu", disabled: inbox.muat }, inbox.muat ? "Memuat…" : "Cari"))),
-    el("p", { kelas: "redup petunjuk" }, "Pilih tiga bahan terbaik tiap hari Minggu. Papan hanya membaca, jadi tidak ada yang berubah di Karakeep."),
+    el("p", { kelas: "redup petunjuk" }, "Simpan bahan yang menarik jadi referensi, lalu pilih tiga terbaik di Sortir. Papan hanya membaca, jadi tidak ada yang berubah di Karakeep."),
     inbox.salah && el("p", { kelas: "salah" }, inbox.salah),
     inbox.bahan.length > 0 && el("ul", { kelas: "baris-daftar" }, inbox.bahan.map((b) => {
       const sudah = b.url && papan.kartu.find((k) => k.sumber.includes(b.url));
+      const dirujuk = b.url && gudang?.referensi.find((r) => r.tautan === b.url);
       const p = A.tebakPilar(b.tag);
       return el("li", {}, el("div", {}, b.url ? el("a", { kelas: "judul-bahan", href: b.url, target: "_blank", rel: "noopener noreferrer" }, b.judul || b.url) : el("span", { kelas: "judul-bahan" }, b.judul),
         el("p", { kelas: "meta" }, `${tgl(b.tanggal)}. ${p ? `Pilar ${pilar(p).pendek}` : "Pilarnya pilih sendiri"}.${b.tag.length ? ` Tag: ${b.tag.slice(0, 4).join(", ")}.` : ""}`), b.ringkas && el("p", { kelas: "ringkas" }, b.ringkas)),
+      el("div", { kelas: "jejer" }, dirujuk ? hantu(`Lihat ${dirujuk.id}`, () => bukaReferensi(dirujuk.id), `ref-inbox-${b.id}`)
+        : gudang && b.url && hantu("Jadi referensi", () => bukaReferensi(null, { judul: b.judul.slice(0, 200), tautan: b.url.slice(0, 500), platform: tebakPlatform(b.url), ...(p && { pilar: p }) }), `ref-inbox-${b.id}`, { "aria-label": `Jadi referensi: ${b.judul}` }),
       sudah ? hantu(`Lihat ${sudah.id}`, () => bukaKartu(sudah.id), `inbox-${b.id}`)
-        : hantu("Jadikan ide", () => bukaKartu(null, "judul", { judul: b.judul.slice(0, 200), ...(p && { pilar: p }), sumber: b.url || `Karakeep (${b.id})` }), `inbox-${b.id}`, { "aria-label": `Jadikan ide: ${b.judul}` }));
+        : hantu("Jadikan ide", () => bukaKartu(null, "judul", { judul: b.judul.slice(0, 200), ...(p && { pilar: p }), sumber: b.url || `Karakeep (${b.id})` }), `inbox-${b.id}`, { "aria-label": `Jadikan ide: ${b.judul}` })));
     })),
     !inbox.muat && !inbox.salah && inbox.bahan.length === 0 && el("p", { kelas: "redup" }, cari ? "Tidak ada yang cocok." : "Inbox kosong."),
     inbox.lagi && el("p", { kelas: "redup petunjuk" }, "Hanya 40 terbaru yang ditampilkan. Persempit lewat pencarian."))];

@@ -1,5 +1,19 @@
 # Riwayat versi
 
+## 0.3.0 (27 Desember 2026)
+
+Metode FLSR (Finding, Listing, Sorting, Recreating) dari referensi sampai jadi kartu.
+
+- Halaman Referensi: akun pantauan, angka dan rasio performa, hook, pola, dan pembeda. Bisa dicari dan disaring.
+- Halaman Sortir: nilai tiap kandidat di lima kriteria, lalu jadikan tiga teratas kartu. Pembedanya wajib ditulis dulu.
+- Bedah tautan referensi dengan reel-read. Akun, tanggal, hook, dan durasi yang masih kosong terisi otomatis.
+- Pola dan pembeda ikut tertulis di `brief.md` saat folder kerja disiapkan.
+- Tayangan di hasil konten, rasio terhadap konten sendiri, dan tombol Kirim ke Referensi.
+- Perintah `node papan.mjs referensi`, `sortir`, dan `akun`.
+- Referensi disimpan di `referensi.json` dengan cadangannya sendiri. Susunan `papan.json` tetap versi 2, dengan satu isian baru yang boleh kosong: `hasil.tayangan`.
+
+Batasan yang diketahui: angka performa dan rata-rata akun diisi sendiri. Alurnya baru dicoba dengan data contoh di Windows 11.
+
 ## 0.2.0 (27 Desember 2026)
 
 Reels dari naskah sampai file siap unggah.

@@ -5,7 +5,8 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Alat } from "./lib/alat.mjs";
-import { Gagal, lokasiBawaan, Simpanan } from "./lib/simpan.mjs";
+import { rujukanKartu } from "./public/flsr.js";
+import { berkasReferensi, Gagal, lokasiBawaan, REFERENSI, Simpanan } from "./lib/simpan.mjs";
 
 const PUBLIK = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 const TIPE = {
@@ -50,6 +51,15 @@ function alirkan(req, res, berkas) {
 }
 
 export function buatServer(simpanan, alat = new Alat(simpanan.berkas)) {
+  const gudang = new Simpanan(berkasReferensi(simpanan.berkas), { jenis: REFERENSI });
+  const untuk = (jenis) => (jenis === "referensi" ? gudang : simpanan);
+  const referensi = (id) => {
+    const r = gudang.baca().papan.referensi.find((x) => x.id === id);
+    if (!r) throw new Gagal("tidak-sah", "Referensi itu tidak ada.");
+    return r;
+  };
+  // File referensi yang rusak tidak boleh menghalangi pembuatan folder.
+  const rujukan = (id) => { try { return rujukanKartu(gudang.baca().papan, id); } catch { return null; } };
   const kartu = (id) => {
     const k = simpanan.baca().papan.kartu.find((x) => x.id === id);
     if (!k) throw new Gagal("tidak-sah", "Kartu itu tidak ada.");
@@ -75,10 +85,14 @@ export function buatServer(simpanan, alat = new Alat(simpanan.berkas)) {
         const rute = `${req.method} ${url.pathname}`;
         if (rute === "GET /api/papan") return kirim(200, { ...simpanan.baca(), berkas: simpanan.berkas, agen: alat.agen });
         if (rute === "PUT /api/papan") { const b = await badan(req); return kirim(200, simpanan.simpan(b?.papan, b?.rev)); }
-        if (rute === "GET /api/cadangan") return kirim(200, { cadangan: simpanan.cadangan() });
+        if (rute === "GET /api/referensi") return kirim(200, { ...gudang.baca(), berkas: gudang.berkas });
+        if (rute === "PUT /api/referensi") { const b = await badan(req); return kirim(200, gudang.simpan(b?.papan, b?.rev)); }
+        if (rute === "GET /api/bedahan") return kirim(200, { hasil: alat.bedahan(referensi(url.searchParams.get("id"))) });
+        if (rute === "GET /api/cadangan") return kirim(200, { cadangan: untuk(url.searchParams.get("untuk")).cadangan() });
         if (rute === "POST /api/pulihkan") {
           const b = await badan(req);
-          return kirim(200, b?.papan ? simpanan.gantiSemua(b.papan, "pulihkan dari file unduhan") : simpanan.pulihkan(b?.nama));
+          const s = untuk(b?.untuk);
+          return kirim(200, b?.papan ? s.gantiSemua(b.papan, "pulihkan dari file unduhan") : s.pulihkan(b?.nama));
         }
         if (rute === "GET /api/alat") return kirim(200, alat.daftar());
         if (rute === "GET /api/kerja") return kirim(200, { kerja: alat.kerja });
@@ -86,6 +100,8 @@ export function buatServer(simpanan, alat = new Alat(simpanan.berkas)) {
         if (rute === "GET /api/bahan") return kirim(200, alat.bahan(kartu(url.searchParams.get("id"))));
         if (req.method === "POST" && ["/api/siapkan", "/api/buka", "/api/render", "/api/bedah", "/api/periksa", "/api/transkrip", "/api/subtitle", "/api/suara", "/api/rakit", "/api/sampul"].includes(url.pathname)) {
           const { id, ...isi } = (await badan(req)) ?? {};
+          if (url.pathname === "/api/siapkan") return kirim(200, alat.siapkan(kartu(id), rujukan(id)));
+          if (url.pathname === "/api/bedah" && /^R/.test(id ?? "")) return kirim(200, alat.bedahReferensi(referensi(id)));
           return kirim(200, await alat[url.pathname.slice(5)](kartu(id), isi));
         }
         return kirim(404, { pesan: "Tidak ada." });
@@ -110,7 +126,7 @@ export function buatServer(simpanan, alat = new Alat(simpanan.berkas)) {
       if (!berkas.startsWith(PUBLIK + path.sep) || !tipe || !fs.existsSync(berkas)) return kirim(404, "Tidak ada.", "text/plain; charset=utf-8");
       return kirim(200, fs.readFileSync(berkas), tipe);
     } catch (e) {
-      if (e instanceof Gagal) return kirim(KODE[e.kode] ?? 500, { kode: e.kode, pesan: e.message, detail: e.detail, berkas: simpanan.berkas });
+      if (e instanceof Gagal) return kirim(KODE[e.kode] ?? 500, { kode: e.kode, pesan: e.message, detail: e.detail, berkas: untuk(/^\/api\/referensi/.test(req.url) ? "referensi" : "").berkas });
       if (e instanceof URIError) return kirim(400, { pesan: "Alamat tidak bisa dibaca." });
       console.error(e);
       return kirim(500, { kode: "gagal", pesan: "Gagal membaca atau menulis file. Cek apakah disknya penuh atau filenya sedang dikunci." });

@@ -21,7 +21,7 @@
     </div>
   </header>
   <nav id="menu" aria-label="Halaman">
-    <a href="#papan">Papan</a><a href="#kalender">Kalender</a><a href="#inbox">Inbox</a><a href="#video">Video</a><a href="#hasil">Hasil</a><a href="#alat">Alat</a>
+    <a href="#papan">Papan</a><a href="#kalender">Kalender</a><a href="#inbox">Inbox</a><a href="#referensi">Referensi</a><a href="#sortir">Sortir</a><a href="#video">Video</a><a href="#hasil">Hasil</a><a href="#alat">Alat</a>
   </nav>
   <p class="pita" id="pita" role="status" hidden></p>
   <main id="isi" aria-busy="true"><p class="muat">Memuat papan…</p></main>
@@ -43,7 +43,8 @@
       <fieldset class="lebar"><legend>Sudah jadi</legend><div class="pilihan" id="isian-cek"></div></fieldset>
       <label class="isian lebar" id="isian-tautan">Tautan postingan<input name="tautan" maxlength="500" autocomplete="off" placeholder="https://www.instagram.com/p/…"></label>
       <fieldset class="lebar" id="isian-hasil"><legend>Hasil setelah 72 jam</legend>
-        <div class="empat">
+        <div class="empat hasil-konten">
+          <label class="isian">Tayangan<input name="tayangan" inputmode="decimal" autocomplete="off" placeholder="Boleh kosong"></label>
           <label class="isian">Saves<input name="saves" inputmode="numeric" autocomplete="off"></label>
           <label class="isian">Shares<input name="shares" inputmode="numeric" autocomplete="off"></label>
           <label class="isian">DM masuk<input name="dm" inputmode="numeric" autocomplete="off"></label>
@@ -64,6 +65,10 @@
       </div>
     </form>
   </dialog>
+
+  <dialog id="isian-referensi"></dialog>
+  <datalist id="daftar-akun"></datalist>
+  <dialog id="isian-akun"></dialog>
 
   <dialog id="pilih" aria-labelledby="judul-pilih">
     <div class="kepala-dialog"><h2 id="judul-pilih">Isi slot</h2><button type="button" class="hantu" data-tutup>Tutup</button></div>

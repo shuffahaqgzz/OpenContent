@@ -111,6 +111,12 @@ function setelahUnggah(k) {
 }
 
 // ---------- bedah sumber dengan reel-read ----------
+export const isiBedahan = (h) => el("div", { kelas: "tumpuk" },
+  el("p", { kelas: "redup" }, "Ini bahan dari orang lain. Pakai polanya, bukan kalimat atau videonya, dan cek faktanya ke sumber resmi."),
+  teksSalin("Caption asli", h.caption, "Tidak ada caption."), teksSalin("Transkrip", h.transkrip, "Tidak ada suara yang bisa ditranskrip."),
+  h.folder && el("p", { kelas: "jalur" }, h.folder),
+  h.folder && h.durasi && agen.bedahVideo && el("div", {}, hantu("Salin perintah bedah editing", () => salin(`Bedah teknik editing video di folder "${h.folder}" pakai alat di repos/bedah-video, lalu ringkas potongan, gerak kamera, tempo, dan teksnya.`, "Perintah"))));
+
 export async function bedah(id) {
   $("judul-bedah").textContent = `Isi sumber ${id}`;
   $("isi-bedah").replaceChildren(el("div", { kelas: "tumpuk" }, el("p", {}, "Mengambil video atau slide dan menulis transkripnya. Bisa beberapa menit."), el("p", { kelas: "redup" }, "Dialog ini boleh ditutup. Hasilnya diberi tahu kalau sudah selesai.")));
@@ -120,10 +126,7 @@ export async function bedah(id) {
     const h = await tunggu("bedah", id);
     if (!h) return;
     if (!h.ok) { $("isi-bedah").replaceChildren(el("p", { kelas: "salah" }, "Sumbernya tidak bisa dibaca."), el("p", { kelas: "redup" }, h.hasil.baris.join(" "))); if (!$("bedah").open) kabar(`Sumber ${id} tidak bisa dibaca.`, { gagal: true }); return; }
-    $("isi-bedah").replaceChildren(el("div", { kelas: "tumpuk" },
-      el("p", { kelas: "redup" }, "Ini bahan dari orang lain. Cek faktanya ke sumber resmi sebelum dipakai."),
-      teksSalin("Caption asli", h.hasil.caption, "Tidak ada caption."), teksSalin("Transkrip", h.hasil.transkrip, "Tidak ada suara yang bisa ditranskrip."),
-      h.hasil.folder && el("p", { kelas: "jalur" }, h.hasil.folder)));
+    $("isi-bedah").replaceChildren(isiBedahan(h.hasil));
     if (!$("bedah").open) { kabar(`Isi sumber ${id} sudah siap.`); $("bedah").showModal(); }
   } catch (e) { $("isi-bedah").replaceChildren(el("p", { kelas: "salah" }, e.message)); if (!$("bedah").open) tangani(e); }
 }

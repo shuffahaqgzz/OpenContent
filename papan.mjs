@@ -4,7 +4,9 @@ import { CEK, FORMAT, PILAR, kartuBaru, STATUS, hapus, keTanggal, pindah, tambah
 import { CAHAYA, cariCahaya, promptWajah, TAHAN } from "./public/cahaya.js";
 import { Alat } from "./lib/alat.mjs";
 import { periksaVideo } from "./public/naskah.js";
-import { Gagal, lokasiBawaan, Simpanan } from "./lib/simpan.mjs";
+import { BANTUAN_FLSR, perintahFlsr } from "./lib/perintah-flsr.mjs";
+import { berkasReferensi, Gagal, lokasiBawaan, REFERENSI, Simpanan } from "./lib/simpan.mjs";
+import { rujukanKartu } from "./public/flsr.js";
 
 const BANTUAN = `Pakai:
   node papan.mjs daftar [status]
@@ -13,12 +15,13 @@ const BANTUAN = `Pakai:
   node papan.mjs ubah "#06" status=siap tanggal=2026-12-28 brief=ya visual=ya caption=ya
   node papan.mjs hapus "#06"
   node papan.mjs reels "#06" periksa|transkrip|rakit|suara [video=nama.mp4] [subtitle=tidak]
+${BANTUAN_FLSR}
   node papan.mjs cahaya [gaya] [orang="..."] [tempat="..."] [bingkai=dekat|sedang|lebar] [ucapan="..."]
 
 Isian: judul, pilar (1-6), format (${FORMAT.join(" | ")}), status (${STATUS.map((s) => s.id).join(" | ")}),
 tanggal (tahun-bulan-hari, kosong untuk menghapus), sumber, folder, catatan,
 brief/visual/caption untuk carousel, naskah/rekam/edit/caption untuk Reels (ya | tidak),
-tautan (alamat postingan), saves/shares/dm (angka, isi ketiganya), ulang (ya | tidak)`;
+tautan (alamat postingan), saves/shares/dm (angka, isi ketiganya), tayangan (angka, boleh kosong), ulang (ya | tidak)`;
 
 function uraikan(arg, lama) {
   const isi = {};
@@ -32,6 +35,8 @@ function uraikan(arg, lama) {
       isi.cek = { ...kartuBaru().cek, ...lama?.cek, ...isi.cek, [f]: v === "ya" };
     } else if (["saves", "shares", "dm"].includes(f)) {
       isi.hasil = { ...lama?.hasil, ...isi.hasil, [f]: v === "" ? NaN : Number(v) };
+    } else if (f === "tayangan") {
+      isi.hasil = { ...lama?.hasil, ...isi.hasil, tayangan: v === "" ? undefined : Number(v) };
     } else if (["judul", "format", "status", "tanggal", "sumber", "folder", "catatan", "ulang", "tautan"].includes(f)) isi[f] = v;
     else throw new Gagal("tidak-sah", `Isian "${f}" tidak dikenal.`);
   }
@@ -45,7 +50,8 @@ try {
   const s = new Simpanan(lokasiBawaan());
   const { rev, papan } = perintah && !["bantuan", "cahaya"].includes(perintah) ? s.baca() : {};
   const cari = (id) => papan.kartu.find((k) => k.id === id) ?? (() => { throw new Gagal("tidak-sah", `Kartu ${id ?? ""} tidak ada.`); })();
-  if (perintah === "cahaya") {
+  if (["referensi", "sortir", "akun"].includes(perintah)) await perintahFlsr(perintah, arg, s, new Simpanan(berkasReferensi(s.berkas), { jenis: REFERENSI }));
+  else if (perintah === "cahaya") {
     if (!arg[0]) console.log(CAHAYA.map((c) => `${c.id.padEnd(14)}  ${TAHAN.find((t) => t.id === c.tahan).nama.padEnd(16)}  ${c.arti}`).join("\n"));
     else {
       const c = cariCahaya(arg[0]);
@@ -58,7 +64,12 @@ try {
   } else if (perintah === "daftar") {
     if (arg[0] && !STATUS.some((x) => x.id === arg[0])) throw new Gagal("tidak-sah", `Status "${arg[0]}" tidak dikenal.`);
     console.log(papan.kartu.filter((k) => !arg[0] || k.status === arg[0]).map(baris).join("\n") || "Kosong.");
-  } else if (perintah === "lihat") console.log(JSON.stringify(cari(arg[0]), null, 2));
+  } else if (perintah === "lihat") {
+    const k = cari(arg[0]);
+    let r = null;
+    try { r = rujukanKartu(new Simpanan(berkasReferensi(s.berkas), { jenis: REFERENSI }).baca().papan, k.id); } catch (e) { console.error(e.message); }
+    console.log(JSON.stringify(r ? { ...k, referensi: { id: r.id, tautan: r.tautan, pola: r.pola, pembeda: r.pembeda } } : k, null, 2));
+  }
   else if (perintah === "tambah") {
     const h = tambah(papan, uraikan(arg));
     console.log(baris(s.simpan(h.papan, rev, "agen").papan.kartu.find((k) => k.id === h.id)));

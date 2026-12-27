@@ -67,9 +67,7 @@ function kotakCari() {
   const n = el("input", { type: "search", placeholder: "Cari judul atau catatan", "aria-label": "Cari konten", value: saring.cari, "data-kunci": "cari" });
   n.addEventListener("input", () => {
     saring.cari = n.value;
-    const [awal, akhir] = [n.selectionStart, n.selectionEnd];
     kait.gambar();
-    document.querySelector('[data-kunci="cari"]').setSelectionRange(awal, akhir);
   });
   return n;
 }
@@ -127,7 +125,7 @@ function gambarKartu(k, kini) {
 }
 
 function gambarHasil(k, kini) {
-  if (k.hasil) return el("p", { kelas: "meta" }, `Saves ${k.hasil.saves}, shares ${k.hasil.shares}, DM ${k.hasil.dm}.`, k.ulang === "ya" && " Dipakai ulang.");
+  if (k.hasil) return el("p", { kelas: "meta" }, `${k.hasil.tayangan === undefined ? "" : `Tayangan ${k.hasil.tayangan.toLocaleString("id-ID")}, `}saves ${k.hasil.saves}, shares ${k.hasil.shares}, DM ${k.hasil.dm}.`, k.ulang === "ya" && " Dipakai ulang.");
   if (A.perluDicatat(k, kini)) return el("button", { type: "button", kelas: "hantu", "data-kunci": `catat-${k.id}`, onclick: () => bukaKartu(k.id, "saves") }, "Catat hasil");
   return el("p", { kelas: "meta" }, `Catat hasilnya mulai ${tgl(A.tambahHari(k.tanggal, A.HARI_CATAT))}.`);
 }
