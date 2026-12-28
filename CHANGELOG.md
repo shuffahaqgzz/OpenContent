@@ -1,5 +1,27 @@
 # Riwayat versi
 
+## Belum dirilis
+
+### Tampilan dan alur kerja
+
+- Navigasi dikelompokkan menjadi Perencanaan, Riset, Produksi, Evaluasi, dan Sistem. Di layar sempit, semua halaman bisa dibuka dari satu menu.
+- **Papan** menampilkan kesiapan tiap slot minggu ini dan daftar ide yang belum terjadwal. Saat lo beralih antara Daftar dan Kanban, masing-masing tampilan mempertahankan pencarian dan filternya.
+- **Kalender** menampilkan rincian pekan pilihan dan ide yang belum terjadwal. Tombol **Geser jadwal** bisa dipakai untuk mengubah atau melepas tanggal tanpa menyeret kartu.
+- **Detail kartu** memisahkan ringkasan, brief, outline, dan sumber sesuai isi kartu. Judul publik, pengingat, dan skor FLSR bisa tampil tanpa mengubah catatan asli.
+- **Bahan** menampilkan galeri slide berdampingan dengan caption, komentar sematan, dan alt text. Alt text mengikuti slide aktif. Slide bisa diperbesar dan dipilih dengan tombol panah. Server menyiapkan miniatur PNG tanpa mengubah gambar asli.
+- **Inbox** menampilkan pratinjau bahan dan status penyimpanan. **Referensi** memisahkan daftar konten dari akun pantauan. Di **Sortir**, skor sementara dan final dibedakan, pembeda bisa diedit dan diurungkan, dan kandidat ditinjau sebelum menjadi kartu.
+- **Video** memisahkan gaya cahaya, teleprompter, grafis dan animasi, serta pustaka. **Alat** bisa dicari berdasarkan nama atau fungsi dan menunjukkan langkah berikutnya untuk alat yang perlu dicek.
+- **Hasil** menambahkan filter minggu dan grafik peringkat untuk tayangan, saves, shares, DM, atau gabungan saves dan shares. Buka satu hasil untuk meninjau angka, membuat ide Reels dari carousel, atau mengirimnya ke Referensi.
+- Formulir angka mingguan di **Hasil** meminta konfirmasi saat ditutup dengan perubahan yang belum disimpan. Angka yang belum dicatat ditandai terpisah dari nilai nol.
+
+### Cadangan dan pemulihan
+
+- **Cadangan** menjadi halaman tersendiri dengan tab Papan dan Referensi. Pilih versi otomatis atau file unduhan untuk membandingkan jumlah, urutan, dan bidang yang akan berubah sebelum mengonfirmasi pemulihan.
+- Waktu versi tampil hingga milidetik. Salinan dengan waktu yang sama punya nomor pembeda.
+- Pemulihan memerlukan konfirmasi dan berhenti jika data aktif atau cadangan otomatis yang dipilih berubah sejak ditinjau. File impor yang tidak valid tidak langsung mengalihkan pilihan ke versi lain.
+
+Format `papan.json` dan `referensi.json` tetap sama. Kalau server versi lama masih berjalan setelah pembaruan, mulai ulang server untuk mengaktifkan perbandingan cadangan dan miniatur slide.
+
 ## 0.3.0 (27 Desember 2026)
 
 Metode FLSR (Finding, Listing, Sorting, Recreating) dari referensi sampai jadi kartu.

@@ -1,110 +1,176 @@
 # OpenContent
 
-Papan konten mingguan yang jalan di laptop sendiri. Tanpa akun, tanpa database online, tanpa paket tambahan.
+Papan konten mingguan buat kreator yang kerja sendiri. Atur jadwal, baca brief, cek bahan unggah, dan catat hasil di laptop. Tanpa akun atau database online.
 
 *A local-first weekly content board for one creator. Plain HTML/CSS/JS and a small Node.js server, no dependencies. The interface and docs are in Indonesian.*
 
 [![Uji](https://github.com/shuffahaqgzz/OpenContent/actions/workflows/uji.yml/badge.svg)](https://github.com/shuffahaqgzz/OpenContent/actions/workflows/uji.yml) [![Lisensi MIT](https://img.shields.io/badge/lisensi-MIT-24292f)](LICENSE)
 
-**[Coba versi contohnya di browser](https://shuffahaqgzz.github.io/OpenContent/)**. Isinya karangan, dan tidak ada yang disimpan.
+**[Coba di browser](https://shuffahaqgzz.github.io/OpenContent/)** · [Mulai di laptop](#mulai-di-laptop) · [Lihat semua halaman](#halaman-dan-tangkapan-layar) · [Riwayat versi](CHANGELOG.md)
 
-![Papan dengan jadwal minggu ini dan empat kolom status](docs/gambar/papan.png)
+![Papan OpenContent dengan tiga jadwal tayang, satu konten siap tayang, dan empat ide yang belum terjadwal](docs/gambar/papan.png)
 
-Dibuat untuk [BeginNerd](https://github.com/shuffahaqgzz/BeginNerd): satu orang, tiga konten Instagram per minggu. Statusnya masih versi awal (0.3.0) dan baru dicoba di Windows 11.
+README ini mengikuti cabang `main`. Desain baru [belum dirilis](CHANGELOG.md#belum-dirilis). Rilis terakhir masih **v0.3.0**. Demo online diperbarui terpisah. Untuk mencoba tampilan di atas dengan data contoh, [jalankan demo lokal](#versi-contoh).
 
-## Mulai
+## Mulai di laptop
 
-1. Pasang [Node.js](https://nodejs.org) 22 atau lebih baru.
-2. Ambil kodenya:
-   ```bash
-   git clone https://github.com/shuffahaqgzz/OpenContent.git
-   cd OpenContent
-   ```
-3. Jalankan `npm start`. Di Windows bisa juga klik dua kali `Buka Papan.cmd`.
+Pasang [Node.js](https://nodejs.org) 22 atau lebih baru, lalu jalankan perintah berikut di terminal.
 
-Papan muncul di browser. Biarkan jendela terminalnya terbuka selama papan dipakai. Tidak perlu `npm install`.
+```bash
+git clone https://github.com/shuffahaqgzz/OpenContent.git
+cd OpenContent
+npm start
+```
 
-## Isinya
+Di Windows, lo juga bisa klik dua kali `Buka Papan.cmd` untuk menjalankan papan. Tidak perlu `npm install`. Biarkan terminal terbuka selama papan dipakai. Kalau browser tidak terbuka otomatis, buka alamat yang tertera di terminal, biasanya `http://127.0.0.1:4178/`.
 
-| Halaman | Isi | Butuh folder kerja |
+### Jadwalkan konten pertama
+
+1. Klik **Tambah ide**. Isi judul, pilar, dan format. Kosongkan tanggal dan klik **Simpan** supaya kartu masuk ke antrean **Belum terjadwal**.
+2. Pilih **Isi slot ini** di jadwal mingguan, lalu **Pakai** di samping ide tadi. Klik judul di jadwal untuk membuka **Detail kartu**.
+3. Cek brief dan daftar tugas. Kalau bahan sudah siap, unggah sendiri ke Instagram. OpenContent tidak masuk ke akun atau mengunggah otomatis.
+4. Setelah postingan terlihat, ubah status kartu ke **Tayang** dan pastikan tanggalnya benar. Tiga hari kemudian, pilih **Catat hasil** pada pengingat di Papan. Isi angkanya secara manual.
+
+Jadwal bawaan mengikuti target [BeginNerd](https://github.com/shuffahaqgzz/BeginNerd) untuk tiga konten per minggu pada Senin, Rabu, dan Jumat. Lo bisa [mengubah jadwal dan pilar](#sesuaikan).
+
+## Halaman dan tangkapan layar
+
+Klik nama halaman untuk membuka gambar ukuran penuh. Semua gambar memakai data contoh, termasuk isi kartu, angka performa, status alat, dan riwayat cadangan.
+
+| Bagian | Halaman | Yang bisa lo lakukan |
 |---|---|---|
-| Papan | Jadwal Senin, Rabu, Jumat dan empat kolom: Ide, Dikerjakan, Siap tayang, Tayang. Ada pengingat mencatat hasil tiga hari setelah tayang | Tidak |
-| Kalender | Satu bulan. Seret konten ke tanggal lain untuk memindah jadwal | Tidak |
-| Video | 34 gaya cahaya untuk orang bicara ke kamera, lengkap dengan prompt video AI dan cara menirunya dengan lampu sungguhan. Ada juga teleprompter dan perintah siap tempel untuk sepuluh alat gerak dan animasi | Tidak |
-| Referensi | Akun pantauan dan konten orang lain yang terbukti berhasil: rasio performa, hook, pola, dan pembeda versi sendiri | Tidak |
-| Sortir | Nilai tiap referensi, lalu jadikan tiga teratas kartu | Tidak |
-| Hasil | Hitungan menuju 12 konten, angka per minggu, dan rata-rata per pilar. Angkanya diisi sendiri, dan hasilnya bisa dikirim balik ke Referensi | Tidak |
-| Bahan | Carousel: slide, caption, pinned comment, dan alt text, disalin sekali klik. Reels: dari naskah sampai video siap unggah | Ya |
-| Inbox | Bahan RSS dari [Karakeep](https://github.com/karakeep-app/karakeep), bisa dijadikan ide | Ya |
-| Alat | Status alat produksi di laptop | Ya |
+| Perencanaan | [Papan](docs/gambar/papan.png) | Cek jadwal minggu ini dan saring antrean berdasarkan pilar atau tanggal. Di [Kanban](docs/gambar/kanban.png), seret kartu antarstatus atau ubah urutan ide. |
+| | [Kalender](docs/gambar/kalender.png) | Pilih tanggal untuk melihat isi pekannya. Pindahkan kartu yang belum tayang dengan menyeret judul atau lewat **Geser jadwal**. |
+| Riset | [Inbox](docs/gambar/inbox.png) | Cari bahan RSS dari [Karakeep](https://github.com/karakeep-app/karakeep), baca ringkasannya, lalu simpan sebagai ide atau referensi. |
+| | [Referensi](docs/gambar/referensi.png) | Catat akun pantauan, bandingkan performa dengan rata-rata akun, lalu cari pola berdasarkan judul, pilar, atau rasio. |
+| | [Sortir](docs/gambar/sortir.png) | Nilai kandidat dengan FLSR, tulis pembeda, dan tinjau tiga teratas sebelum membuat kartu. |
+| Produksi | [Detail kartu](docs/gambar/detail-kartu.png) | Baca ringkasan, brief, outline per slide, dan sumber yang tersedia. Lihat skor FLSR dan langkah berikutnya. |
+| | [Bahan](docs/gambar/bahan.png) | Periksa slide dan teks unggahan, atau siapkan Reels dari rekaman. Setelah unggah, pilih **Tandai tayang** untuk mencatat tanggal dan tautan opsional. |
+| | [Video](docs/gambar/video.png) | Bandingkan 34 gaya cahaya, lihat posisi lampu dan prompt video AI, pakai teleprompter, atau salin perintah untuk alat grafis dan animasi. |
+| Evaluasi | [Hasil](docs/gambar/hasil.png) | Pantau target 12 konten. Urutkan berdasarkan tayangan, saves, shares, DM, atau **Saves + shares**. Bandingkan per minggu, pilar, dan format. |
+| Sistem | [Alat](docs/gambar/alat.png) | Cari alat produksi berdasarkan nama atau fungsi. Buka **Perlu dicek** untuk melihat kendala dan langkah berikutnya. |
+| | [Cadangan](docs/gambar/cadangan.png) | Unduh data, bandingkan versi, dan tinjau perubahan sebelum memulihkan papan atau referensi. |
 
-**Folder kerja** adalah folder produksi konten berisi template, skrip render, dan skrip Karakeep. Semua itu **tidak ikut di repo ini**. Susunan yang dibutuhkan ada di [docs/ALAT-PRODUKSI.md](docs/ALAT-PRODUKSI.md). Tanpa folder itu, papan, kalender, dan hasil tetap jalan penuh.
+Di [layar sempit](docs/gambar/papan-ponsel.png), geser menu atas atau buka **Semua halaman**.
 
-Papan ini tidak mengunggah ke Instagram dan tidak masuk ke akun mana pun.
-
-![Kalender satu bulan](docs/gambar/kalender.png)
+**Folder kerja** diperlukan untuk membaca bahan produksi, menjalankan skrip lokal, dan mengambil isi Inbox. Template, skrip render, dan sambungan Karakeep tidak ikut di repo ini. Lihat [susunan folder dan alat produksi](docs/ALAT-PRODUKSI.md). Lo tetap bisa merencanakan konten, menilai referensi secara manual, dan mencatat hasil tanpa folder itu.
 
 ## Dari referensi sampai jadi kartu
 
-Alurnya memakai FLSR (Finding, Listing, Sorting, Recreating), metode dari Oka Pangestu (BukanCumaPosting).
+OpenContent memakai FLSR (Finding, Listing, Sorting, Recreating), metode dari Oka Pangestu (BukanCumaPosting).
 
-1. **Finding:** catat akun pantauan dan rata-rata angkanya, atau simpan bahan dari Inbox jadi referensi.
-2. **Listing:** isi angka, hook, dan polanya. Rasio dihitung dari angka konten dibagi rata-rata akunnya. Tautan Instagram, YouTube, dan TikTok bisa dibedah otomatis kalau reel-read terpasang.
-3. **Sorting:** beri nilai 0–2 untuk pilar, bukti, kemudahan, dan pembeda. Performa dinilai dari rasionya. Yang lolos bernilai 7 ke atas dari 10, dan pilar, bukti, serta pembeda tidak boleh 0.
-4. **Recreating:** jadikan kartu. Pola dan pembedanya ikut tertulis di `brief.md`.
+1. **Finding.** Catat akun pantauan dan rata-rata performanya, atau simpan bahan dari Inbox ke Referensi.
+2. **Listing.** Isi angka konten, hook, dan pola. Misalnya, 36.000 tayangan dibanding rata-rata 9.000 berarti 4×. Kalau reel-read tersedia, lo bisa membedah tautan Instagram, YouTube, dan TikTok untuk mengisi bagian yang masih kosong.
+3. **Sorting.** Beri nilai 0–2 untuk pilar, bukti, kemudahan pengerjaan, dan pembeda. Performa mendapat 1 poin mulai 3× dan 2 poin mulai 5×. Kandidat lolos kalau totalnya minimal **7/10** dan nilai pilar, bukti, serta pembeda masing-masing di atas 0.
+4. **Recreating.** Pilih kandidat dari **Tiga teratas**, tulis satu kalimat pembeda, lalu pilih **Jadikan kartu**. Kalau template brief mendukungnya, pola dan pembeda ikut masuk ke `brief.md` saat folder kerja disiapkan.
 
-Skor dan batas angkanya buatan papan ini, bukan aturan FLSR. Ubah di bagian atas [public/flsr.js](public/flsr.js). Yang dipakai ulang adalah polanya, bukan kalimat, gambar, atau video orang lain.
+Aturan skor ini khusus OpenContent dan bisa lo ubah di [public/flsr.js](public/flsr.js). Pakai ulang polanya dan buat sendiri tulisan, gambar, atau videonya.
 
-## Reels, dari naskah sampai siap unggah
+## Dari brief ke bahan unggah
 
-Taruh rekaman (MP4, MOV, atau WebM) di folder kontennya, lalu buka **Bahan** di kartunya.
+**Detail kartu** menampilkan bagian yang tersedia dari catatan dan referensi terkait. Di **Ringkasan**, judul riset tetap bisa lo lihat meski judul publik sudah berubah.
 
-1. **Naskah** dibaca dari `brief.md`, dengan perkiraan waktu baca per bagian dan teleprompter.
-2. **Rekaman** diperiksa: ukuran, durasi, keras suara, serta lokasi dan nama perangkat yang ikut tersimpan. Gambar yang sedang tampil bisa dijadikan sampul.
-3. **Subtitle** dibuat dari ucapan, lalu dibetulkan langsung di halaman yang sama.
-4. **File siap unggah** dirakit ke `out/reels-siap.mp4`: 1080×1920, suara diratakan ke sekitar -14 LUFS, subtitle ditempel di zona aman, dan data pribadi dihapus. Rekaman aslinya tidak diubah.
+<details>
+<summary>Contoh format Catatan untuk menampilkan Brief, Outline, dan Sumber</summary>
 
-Yang wajib hanya [ffmpeg](https://ffmpeg.org). Subtitle otomatis dan suara sementara butuh Python, dan cara memasangnya ada di [docs/ALAT-PRODUKSI.md](docs/ALAT-PRODUKSI.md). Semuanya diproses di laptop.
+Di **Edit kartu**, tulis judul setiap bagian di baris terpisah. Nomori slide secara berurutan mulai dari 1. Untuk mencobanya, tempel teks berikut di kolom **Catatan** pada kartu baru.
 
-## Data lo
+```text
+Hook
+Kalau aplikasi catatan lo tutup besok, tulisan lo masih bisa dibaca?
 
-- Semua tersimpan di dua file, `papan.json` dan `referensi.json`. Lokasinya ditulis di terminal dan di menu **Cadangan**.
-- Bawaannya di `data/papan.json`, yang tidak ikut ke git. Lokasi lain: isi variabel `PAPAN_DATA`.
-- Tiap perubahan membuat cadangan: 30 terbaru, ditambah satu per hari untuk 60 hari.
-- Cadangan itu ada di laptop yang sama. Unduh sesekali lewat menu **Cadangan** dan simpan di tempat lain.
+Pola FLSR
+Tunjukkan satu uji sederhana, lalu bandingkan hasilnya dengan catatan asli.
 
-Rinciannya di [docs/DATA.md](docs/DATA.md).
+Pembeda
+Uji daftar, tautan, dan gambar dalam satu catatan.
+
+Outline carousel
+1. Pilih satu catatan
+Cari catatan yang punya daftar, tautan, dan gambar.
+2. Ekspor ke Markdown
+Simpan file .md dan folder lampirannya berdampingan.
+3. Buka di editor lain
+Periksa teks, tautan, dan gambar tanpa membuka aplikasi asal.
+
+Sumber resmi
+https://commonmark.org/help/
+```
+
+</details>
+
+### Carousel
+
+Buka **Bahan** dari kartu yang sudah punya folder produksi. Pakai tombol panah kiri dan kanan untuk berpindah slide, atau pilih **Perbesar** untuk memeriksa detail. Salin caption, komentar sematan, dan alt text dari `brief.md`. Saat tab **Alt text** terbuka, teksnya mengikuti slide yang dipilih.
+
+![Bahan untuk satu carousel dengan enam slide, pratinjau sampul, panel caption, dan tombol Tandai tayang](docs/gambar/bahan.png)
+
+### Reels
+
+Taruh rekaman MP4, MOV, atau WebM di folder kontennya, lalu buka **Bahan**.
+
+1. Baca naskah dari `brief.md` di teleprompter dan cek perkiraan waktu baca per bagian.
+2. Periksa ukuran, durasi, suara, dan metadata rekaman. Pilih satu frame untuk sampul.
+3. Kalau pakai subtitle, periksa dan betulkan teksnya sebelum merakit video.
+4. Rakit `out/reels-siap.mp4` dengan resolusi 1080×1920, suara sekitar -14 LUFS, dan subtitle di zona aman. Proses ini membuang metadata dari hasil akhir dan menjaga rekaman asli tetap utuh.
+
+Perakitan di laptop butuh [FFmpeg](https://ffmpeg.org). Subtitle otomatis memakai Whisper dan suara sementara memakai Piper. Lihat [panduan alat produksi](docs/ALAT-PRODUKSI.md) untuk menyiapkannya.
+
+## Setelah tayang
+
+Di **Hasil**, klik judul di grafik peringkat untuk melihat angka satu postingan. Pilih **Kirim ke Referensi** untuk mempelajari polanya lagi atau **Jadikan ide Reels** kalau sumbernya carousel. Lewat **Catat angka mingguan**, isi kunjungan profil, pengikut baru, dan jumlah orang yang masuk channel.
+
+## Data dan cadangan
+
+Papan dan hasil tersimpan di `papan.json`. Referensi dan akun pantauan tersimpan di `referensi.json`. Lokasi bawaan untuk instalasi mandiri ada di `data/` yang diabaikan Git. Kalau memakai folder produksi atau `PAPAN_DATA`, cek lokasi aktif di halaman **Cadangan**. [Rincian lokasi dan format data](docs/DATA.md).
+
+OpenContent membuat cadangan otomatis setiap kali data berubah. Selain 30 versi terbaru, OpenContent menyimpan salinan pertama setiap hari hingga 60 hari pencadangan. Sesekali unduh kedua file lewat **Cadangan** dan simpan di luar laptop. File JSON tidak memuat slide atau rekaman, jadi cadangkan file produksi secara terpisah.
+
+### Memulihkan satu versi
+
+1. Di **Cadangan**, pilih **Papan** atau **Referensi**. Klik versi di **Riwayat otomatis** atau pilih **Pulihkan dari file** untuk membuka JSON yang pernah diunduh.
+2. Bandingkan kolom **Sekarang** dan **Cadangan**. Cek nomor kartu atau referensi serta bagian yang akan berubah, ditambahkan, atau dihapus.
+3. Pilih **Tinjau pemulihan**. Centang konfirmasi dan lanjutkan hanya kalau versinya sudah benar. Kalau data berubah saat ditinjau, periksa ulang dulu.
+
+Memulihkan papan tidak ikut memulihkan referensi, begitu juga sebaliknya.
 
 ## Sesuaikan
 
-Nama pilar, hari tayang, dan target jumlah konten ada di bagian atas [public/aturan.js](public/aturan.js) (`PILAR`, `JADWAL`, `TUJUAN`). Jalankan `npm test` setelah mengubahnya. Sebagian tes memakai pilar bawaan, jadi ikut disesuaikan.
+Atur nama pilar, hari tayang, dan target jumlah konten di bagian atas [public/aturan.js](public/aturan.js) lewat `PILAR`, `JADWAL`, dan `TUJUAN`. Jalankan `npm test` setelah mengubahnya. Sebagian tes memakai pilar bawaan, jadi sesuaikan juga tesnya.
 
 ## Untuk agen AI
 
+Jalankan `node papan.mjs` dari folder repo untuk melihat daftar perintah. Pakai CLI supaya isian diperiksa dan perubahan dicadangkan. Hindari menyunting `papan.json` atau `referensi.json` langsung.
+
 ```bash
-node papan.mjs            # daftar perintah
 node papan.mjs daftar
-node papan.mjs ubah "#06" status=siap brief=ya visual=ya caption=ya
+node papan.mjs lihat "#06"
+node papan.mjs referensi
+node papan.mjs sortir
+node papan.mjs cahaya
+node papan.mjs cahaya rembrandt ucapan="..."
 ```
 
-Kerjakan Reels: `node papan.mjs reels "#06" periksa`, lalu `transkrip` dan `rakit`. Baca dan betulkan `subtitle.srt` sebelum merakit.
+Perintah berikut mengubah data. Ganti ID sesuai kartu atau referensi yang dipilih.
 
-Referensi: `node papan.mjs referensi` untuk daftarnya, `node papan.mjs sortir` untuk urutan nilainya, lalu `node papan.mjs referensi kartu R01` untuk menjadikannya kartu.
+```bash
+node papan.mjs ubah "#06" status=siap brief=ya visual=ya caption=ya
+node papan.mjs referensi kartu R01
+```
 
-Prompt gaya cahaya: `node papan.mjs cahaya` untuk daftarnya, lalu `node papan.mjs cahaya rembrandt ucapan="..."`.
-
-Jangan menyunting `papan.json` atau `referensi.json` langsung. Perintah ini memeriksa isian dan membuat cadangan.
+Untuk Reels, jalankan `node papan.mjs reels "#06" periksa`, lalu ganti `periksa` dengan `transkrip` dan terakhir `rakit`. Baca dan betulkan `subtitle.srt` sebelum merakit.
 
 ## Versi contoh
 
-Versi contoh ada di [shuffahaqgzz.github.io/OpenContent](https://shuffahaqgzz.github.io/OpenContent/). GitHub, sebagai penyedia hosting, mencatat alamat IP pengunjung.
+[Demo di GitHub Pages](https://shuffahaqgzz.github.io/OpenContent/) memakai data karangan. Perubahan hilang saat halaman dimuat ulang. Bahan, Inbox, Alat, dan riwayat cadangan lokal memerlukan server di laptop. GitHub sebagai penyedia hosting mencatat alamat IP pengunjung.
 
-Untuk mencobanya sendiri, buka folder `public/` tanpa server papan, misalnya dengan `python -m http.server -d public`. Isinya otomatis memakai data karangan, dan perubahan hilang saat halaman dimuat ulang.
+Untuk mencoba desain dari cabang `main` dengan data contoh, jalankan `python -m http.server 8000 --bind 127.0.0.1 -d public` dari folder repo, lalu buka `http://127.0.0.1:8000/`. Cara ini memerlukan Python dan hanya menyajikan isi folder `public/`.
 
 ## Lainnya
 
-- Keamanan dan cara melapor: [SECURITY.md](SECURITY.md)
-- Ikut membantu: [CONTRIBUTING.md](CONTRIBUTING.md)
-- Riwayat versi: [CHANGELOG.md](CHANGELOG.md)
-- Alat di halaman Video dibuat orang lain dan tidak ikut di repo ini. Lisensinya ditulis di halaman itu. Daftar nama gaya cahaya terinspirasi [Reels @noa.vegaart](https://www.instagram.com/reel/DhSEb_Uo4en/). Penjelasan, prompt, dan gambarnya dibuat sendiri.
-- Lisensi kode: [MIT](LICENSE). Font Unbounded, Inter, dan 0xProto memakai SIL Open Font License 1.1, teksnya ada di `public/font/`. Huruf subtitle di `lib/font/` adalah Inter Bold yang dibuat dari berkas Inter yang sama.
+- Antarmuka dicoba di Windows 11. [Tes otomatis](.github/workflows/uji.yml) berjalan di Windows dan Ubuntu dengan Node.js 22 dan 24.
+- [Keamanan dan cara melapor](SECURITY.md)
+- [Panduan kontribusi](CONTRIBUTING.md)
+- [Riwayat versi](CHANGELOG.md)
+- Alat di halaman Video dibuat orang lain dan tidak ikut di repo ini. Lisensinya tertulis di halaman itu. Daftar nama gaya cahaya terinspirasi [Reels @noa.vegaart](https://www.instagram.com/reel/DhSEb_Uo4en/). Penjelasan, prompt, dan gambarnya dibuat sendiri.
+- Kode memakai [lisensi MIT](LICENSE). Font Unbounded, Inter, dan 0xProto memakai SIL Open Font License 1.1. Teksnya ada di `public/font/`. Huruf subtitle di `lib/font/` adalah Inter Bold yang dibuat dari berkas Inter yang sama.
