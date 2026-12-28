@@ -7,8 +7,11 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import * as A from "../public/aturan.js";
+import { papanContoh } from "../public/contoh.js";
+import * as F from "../public/flsr.js";
 import { Simpanan } from "../lib/simpan.mjs";
 import { buatServer } from "../server.mjs";
+import { jamVersi, perubahanVersi } from "../public/ringkasan.js";
 
 const AKAR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 function siapkan(t, pilihan) {
@@ -25,6 +28,40 @@ test("simpan, baca ulang, dan catat riwayat", (t) => {
   assert.equal(h.papan.kartu[0].judul, "Satu");
   assert.deepEqual(h.papan.riwayat.map((r) => [r.oleh, r.id, r.aksi]), [["papan", "#01", "tambah"]]);
   assert.deepEqual(fs.readdirSync(path.dirname(s.berkas)).filter((n) => n.endsWith(".tmp")), []);
+});
+
+test("dua cadangan dengan jumlah dan waktu sama tetap bisa dibedakan", (t) => {
+  const s = siapkan(t, { jam: () => new Date(2026, 11, 27, 17, 8, 35, 261) });
+  const h = isi(s, "Satu");
+  s.simpan(A.ubah(h.papan, "#01", { catatan: "Brief terbaru" }), h.rev);
+  const [akhir, awal] = s.cadangan();
+  assert.deepEqual(awal.rincian, akhir.rincian);
+  assert.equal(jamVersi(awal), "17.08.35,261");
+  assert.notEqual(jamVersi(awal), jamVersi(akhir));
+  assert.deepEqual(awal.perubahan, [{ id: "#01", aksi: "diubah", bidang: ["catatan"] }]);
+  assert.deepEqual(akhir.perubahan, []);
+  assert.ok(!JSON.stringify(awal).includes("Brief terbaru"));
+  const rev = s.revisi();
+  fs.copyFileSync(s.berkas, path.join(s.folderCadangan, awal.nama));
+  assert.throws(() => s.pulihkan(awal.nama, awal.versi), { kode: "bentrok" });
+  assert.equal(s.revisi(), rev);
+});
+
+test("arah perbandingan mencakup urutan, angka mingguan, akun dan referensi", () => {
+  const data = papanContoh("2026-12-28");
+  const balik = { ...data, kartu: [...data.kartu].reverse(), mingguan: {} };
+  assert.deepEqual(perubahanVersi(data, balik), [
+    { id: "Urutan kartu", aksi: "diubah" },
+    ...Object.keys(data.mingguan).map((m) => ({ id: "Minggu " + m, aksi: "dihapus" })),
+  ]);
+  const a = F.tambahAkun(F.gudangKosong(), { nama: "Contoh" });
+  const r = F.tambahReferensi(a.gudang, { judul: "Ide" });
+  const tujuan = F.ubahAkun(a.gudang, a.id, { nama: "Lain" });
+  assert.deepEqual(perubahanVersi(r.gudang, tujuan), [
+    { id: r.id, aksi: "dihapus" }, { id: a.id, aksi: "diubah", bidang: ["nama"] },
+  ]);
+  assert.deepEqual(perubahanVersi(a.gudang, r.gudang), [{ id: r.id, aksi: "ditambahkan" }]);
+  assert.equal(perubahanVersi(null, data), null);
 });
 
 test("perubahan dari tempat lain tidak ditimpa", (t) => {
@@ -173,4 +210,40 @@ test("perintah agen memakai file, cadangan, dan aturan yang sama", (t) => {
   assert.equal(s.baca().papan.riwayat.every((r) => r.oleh === "agen"), true);
   assert.equal(jalan("hapus", "#01").status, 0);
   assert.equal(jalan("daftar").stdout.trim(), "Kosong.");
+});
+
+
+test("cadangan memisahkan ringkasan papan dan referensi serta menolak pemulihan basi", async (t) => {
+  const { s, minta } = await nyalakan(t);
+  const baca = async (untuk) => JSON.parse((await minta("GET", "/api/cadangan?untuk=" + untuk, { kepala: TANDA })).teks);
+  const { rev, papan } = s.baca();
+  s.simpan(A.ubah(papan, "#01", { tanggal: "2026-12-30" }), rev);
+  const data = await baca("papan");
+  const [baru, lama] = data.cadangan;
+  assert.deepEqual(baru.rincian, { Konten: 1, Terjadwal: 1, "Siap tayang": 0, Tayang: 0 });
+  assert.equal(lama.rincian.Terjadwal, 0);
+  const awal = F.tambahReferensi(F.gudangKosong(), { judul: "Contoh" });
+  const g = F.KRITERIA.reduce((g, k) => F.nilai(g, awal.id, k.id, 1), awal.gudang);
+  const simpan = await minta("PUT", "/api/referensi", { kepala: TANDA, kirim: { papan: g, rev: "belum-ada" } });
+  assert.equal(simpan.kode, 200);
+  const sumber = await baca("referensi");
+  assert.deepEqual(sumber.cadangan[0].rincian, { Referensi: 1, "Akun pantauan": 0, "Sudah dinilai": 1 });
+  isi(s, "Perubahan lain");
+  for (const input of [{ nama: lama.nama }, { papan }]) {
+    const hasil = await minta("POST", "/api/pulihkan", { kepala: TANDA, kirim: { ...input, rev: data.rev } });
+    assert.equal(hasil.kode, 409);
+  }
+  assert.equal(s.baca().papan.kartu.length, 2);
+  const pulih = await minta("POST", "/api/pulihkan", { kepala: TANDA, kirim: { nama: lama.nama, rev: s.revisi() } });
+  assert.equal(pulih.kode, 200);
+  assert.equal(s.baca().papan.kartu[0].tanggal, "");
+  assert.equal((await baca("referensi")).rev, sumber.rev);
+});
+
+
+test("unduhan versi contoh tetap valid sebagai cadangan papan", (t) => {
+  const s = siapkan(t);
+  const data = papanContoh("2026-12-28");
+  assert.deepEqual(A.periksaPapan(data), []);
+  assert.equal(s.gantiSemua(data, "dari contoh").papan.kartu.length, data.kartu.length);
 });

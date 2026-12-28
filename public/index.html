@@ -9,24 +9,54 @@
   <title>Papan Konten BeginNerd</title>
   <link rel="icon" href="ikon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="gaya.css">
+  <link rel="stylesheet" href="ruang.css">
+  <link rel="stylesheet" href="halaman.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <header class="kepala">
-    <p class="merek"><span aria-hidden="true">&gt;_</span> BeginNerd</p>
-    <h1>Papan Konten</h1>
-    <div class="aksi-kepala">
-      <button type="button" class="hantu" id="buka-cadangan">Cadangan</button>
-      <button type="button" class="utama" id="tambah">Tambah ide</button>
-    </div>
-  </header>
-  <nav id="menu" aria-label="Halaman">
-    <a href="#papan">Papan</a><a href="#kalender">Kalender</a><a href="#inbox">Inbox</a><a href="#referensi">Referensi</a><a href="#sortir">Sortir</a><a href="#video">Video</a><a href="#hasil">Hasil</a><a href="#alat">Alat</a>
-  </nav>
-  <p class="pita" id="pita" role="status" hidden></p>
-  <main id="isi" aria-busy="true"><p class="muat">Memuat papan…</p></main>
-  <noscript><p class="pita">Papan ini butuh JavaScript. Nyalakan dulu di pengaturan browser.</p></noscript>
+  <div id="area-kerja">
+  <aside class="sidebar">
+    <a class="brand" href="#papan" aria-label="OpenContent">
+      <span class="lens"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M1 10V1h9m10 0h9v9M1 20v9h9m10 0h9v-9" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="m7 10 5 5-5 5m7 0h8" fill="none" stroke="currentColor" stroke-width="2"/></svg><b></b></span><span>OpenContent</span>
+    </a>
+    <button id="semua-menu" class="i" type="button" aria-haspopup="dialog" aria-label="Semua halaman" title="Semua halaman"></button>
+    <nav id="menu" aria-label="Halaman">
+      <div class="links"><span>Perencanaan</span>
+        <a href="#papan" data-ikon="board">Papan</a>
+        <a href="#kalender" data-ikon="calendar">Kalender</a>
+      </div>
+      <div class="links"><span>Riset</span>
+        <a href="#inbox" data-ikon="inbox">Inbox</a>
+        <a href="#referensi" data-ikon="mark">Referensi</a>
+        <a href="#sortir" data-ikon="sort">Sortir</a>
+      </div>
+      <div class="links"><span>Produksi</span>
+        <a href="#kartu" id="menu-kartu" data-ikon="doc">Detail kartu</a>
+        <a href="#bahan" id="menu-bahan" data-ikon="layers">Bahan</a>
+        <a href="#video" data-ikon="film">Video</a>
+      </div>
+      <div class="links"><span>Evaluasi</span>
+        <a href="#hasil" data-ikon="chart">Hasil</a>
+      </div>
+      <div class="links"><span>Sistem</span>
+        <a href="#alat" data-ikon="tools">Alat</a>
+        <a href="#cadangan" id="buka-cadangan" data-ikon="archive">Cadangan</a>
+      </div>
+    </nav>
+    <div class="profile"><img src="ikon.svg" alt="" width="34" height="34"><div>BeginNerd<small id="lingkungan">Workspace lokal</small></div></div>
+  </aside>
+  <div class="ruang">
+    <p class="pita" id="pita" role="status" hidden></p>
+    <header class="lead spread" id="kepala">
+      <h1 tabindex="-1">Papan konten</h1>
+      <div class="row actrow" id="aksi-halaman" hidden></div>
+      <button type="button" class="primary" id="tambah">Tambah ide</button>
+    </header>
+    <main id="isi" aria-busy="true"><p class="muat">Memuat papan…</p></main>
+    <noscript><p class="pita">Papan ini butuh JavaScript. Nyalakan dulu di pengaturan browser.</p></noscript>
+  </div>
 
+  </div>
   <dialog id="kartu" aria-labelledby="judul-kartu">
     <form id="form-kartu" novalidate>
       <div class="kepala-dialog"><h2 id="judul-kartu">Kartu</h2><button type="button" class="hantu" data-tutup>Tutup</button></div>
@@ -39,7 +69,7 @@
       <label class="isian lebar">Sumber<input name="sumber" maxlength="500" autocomplete="off" placeholder="Tautan atau nama sumber"></label>
       <p class="lebar tautan" id="tautan-sumber" hidden></p>
       <label class="isian lebar">Folder kerja<input name="folder" maxlength="300" autocomplete="off" placeholder="konten/posts/…"></label>
-      <label class="isian lebar">Catatan<textarea name="catatan" rows="3" maxlength="4000"></textarea></label>
+      <label class="isian lebar">Catatan<textarea name="catatan" rows="7" maxlength="4000"></textarea></label>
       <fieldset class="lebar"><legend>Sudah jadi</legend><div class="pilihan" id="isian-cek"></div></fieldset>
       <label class="isian lebar" id="isian-tautan">Tautan postingan<input name="tautan" maxlength="500" autocomplete="off" placeholder="https://www.instagram.com/p/…"></label>
       <fieldset class="lebar" id="isian-hasil"><legend>Hasil setelah 72 jam</legend>
@@ -75,11 +105,6 @@
     <div id="daftar-pilih"></div>
   </dialog>
 
-  <dialog id="bahan" class="besar" aria-labelledby="judul-bahan">
-    <div class="kepala-dialog"><h2 id="judul-bahan">Bahan</h2><button type="button" class="hantu" data-tutup>Tutup</button></div>
-    <div id="isi-bahan"></div>
-  </dialog>
-
   <dialog id="bedah" aria-labelledby="judul-bedah">
     <div class="kepala-dialog"><h2 id="judul-bedah">Isi sumber</h2><button type="button" class="hantu" data-tutup>Tutup</button></div>
     <div id="isi-bedah"></div>
@@ -95,15 +120,9 @@
     <div id="isi-cahaya"></div>
   </dialog>
 
-  <dialog id="minggu" aria-labelledby="judul-minggu-catat">
-    <div class="kepala-dialog"><h2 id="judul-minggu-catat">Minggu</h2><button type="button" class="hantu" data-tutup>Tutup</button></div>
-    <form id="form-minggu" class="form-minggu" novalidate></form>
-  </dialog>
+  <dialog id="minggu"></dialog>
 
-  <dialog id="cadangan" aria-labelledby="judul-cadangan">
-    <div class="kepala-dialog"><h2 id="judul-cadangan">Cadangan</h2><button type="button" class="hantu" data-tutup>Tutup</button></div>
-    <div id="isi-cadangan"></div>
-  </dialog>
+  <dialog id="tinjau" aria-labelledby="judul-tinjau"></dialog>
 
   <div class="kabar" id="kabar" role="status" aria-live="polite" hidden></div>
 </body>

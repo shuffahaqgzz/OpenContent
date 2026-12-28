@@ -1,22 +1,49 @@
+import { bacaBrief, judulTampil } from "./brief.js";
+import { gambarSlide, ikon, keDetail, meter, tombolIkon } from "./tampilan.js";
 import * as A from "./aturan.js";
 import { bukaBahan } from "./bahan.js";
-import { Salah, el, hariIni, jalankan, kait, namaStatus, papan, pilar, tempat, tgl } from "./inti.js";
+import { Salah, el, hantu, hariIni, jalankan, kait, namaStatus, papan, pilar, panggil, rev, tempat, tgl } from "./inti.js";
 import { bukaKartu, bukaPilih } from "./kartu.js";
 
-let saring = { pilar: "", cari: "" };
+const filterDaftar = { pilar: "", cari: "", waktu: "belum" };
+const filterKanban = { pilar: "", cari: "", waktu: "semua" };
+let saring = filterDaftar;
+let kolomAktif = false;
 let semuaTayang = false;
 // Hari Minggu dipakai menyiapkan minggu berikutnya.
 let senin = A.seninDari(new Date().getDay() === 0 ? A.tambahHari(hariIni(), 1) : hariIni());
 
 export const tampilPapan = (kini) => [gambarPengingat(kini), gambarMinggu(kini), gambarPapan(kini)];
 
-export const tombolJudul = (k, tempatnya) => el("button", { type: "button", kelas: "judul-tombol", "data-kunci": `${tempatnya}-${k.id}`, onclick: () => bukaKartu(k.id) }, k.judul);
+export const tombolJudul = (k, tempatnya) => el("button", { type: "button", kelas: "judul-tombol", "data-kunci": `${tempatnya}-${k.id}`, onclick: () => bukaKartu(k.id) }, judulTampil(k));
 
 function gambarPengingat(kini) {
   const perlu = papan.kartu.filter((k) => A.perluDicatat(k, kini));
   return perlu.length > 0 && el("section", { kelas: "pengingat", "aria-label": "Perlu dicatat" }, el("ul", {}, perlu.map((k) =>
-    el("li", {}, el("span", {}, `${k.id} ${k.judul}: sudah tayang ${A.selisihHari(k.tanggal, kini)} hari, hasilnya belum dicatat.`),
+    el("li", {}, el("span", {}, `${k.id} ${judulTampil(k)}: sudah tayang ${A.selisihHari(k.tanggal, kini)} hari, hasilnya belum dicatat.`),
       el("button", { type: "button", kelas: "hantu", "data-kunci": `ingat-${k.id}`, onclick: () => bukaKartu(k.id, "saves") }, "Catat hasil")))));
+}
+
+const sampul = new Map();
+
+export function gambarSampul(k, info) {
+  const kotak = el("span", { kelas: "tile", "aria-hidden": "true" },
+    ikon(["", "cpu", "shield", "layers", "tools", "board", "doc"][k.pilar]));
+  if (tempat.contoh || k.format === "Reels" || !k.folder || !["siap", "tayang"].includes(k.status)) return kotak;
+  // Pakai nama dan versi file yang sebenarnya. Pencarian tidak perlu membaca folder berulang.
+  const lama = sampul.get(k.id);
+  if (lama?.rev !== rev || Date.now() - lama.waktu > 30000) {
+    const daftar = panggil(`bahan?id=${encodeURIComponent(k.id)}`).then((b) => b.slide, () => []);
+    sampul.set(k.id, { rev, daftar, waktu: Date.now() });
+  }
+  sampul.get(k.id).daftar.then((slide) => {
+    if (!slide.length || !kotak.isConnected) return;
+    const s = slide[0];
+    if (k.status === "siap" && info && !info.textContent) info.textContent = `${slide.length} slide`;
+    const gambar = el("img", { alt: "", onload: () => kotak.replaceChildren(gambar) });
+    gambar.src = gambarSlide(k.id, s, true);
+  });
+  return kotak;
 }
 
 function gambarMinggu(kini) {
@@ -25,46 +52,102 @@ function gambarMinggu(kini) {
   const nama = { "-1": "Minggu lalu", 0: "Minggu ini", 1: "Minggu depan" }[beda] ?? (beda < 0 ? `${-beda} minggu lalu` : `${beda} minggu lagi`);
   const geser = (n) => () => { senin = n === 0 ? ini : A.tambahHari(senin, n * 7); kait.gambar(); };
   const { slot, lain } = A.minggu(papan, senin);
-  return el("section", { kelas: "bagian", "aria-labelledby": "judul-minggu" },
-    el("div", { kelas: "kepala-bagian" },
-      el("h2", { id: "judul-minggu" }, nama),
-      el("span", { kelas: "redup" }, `${tgl(senin, { day: "numeric", month: "short" })} – ${tgl(A.tambahHari(senin, 6), { day: "numeric", month: "short", year: "numeric" })}`),
-      el("div", { kelas: "kanan" },
-        el("button", { type: "button", kelas: "hantu", "data-kunci": "mundur", onclick: geser(-1) }, "Sebelumnya"),
-        el("button", { type: "button", kelas: "hantu", "data-kunci": "kini", disabled: beda === 0, onclick: geser(0) }, "Minggu ini"),
-        el("button", { type: "button", kelas: "hantu", "data-kunci": "maju", onclick: geser(1) }, "Berikutnya"))),
-    el("div", { kelas: "jadwal" }, slot.map((s) => gambarSlot(s, kini))),
+  const siap = slot.filter((s) => s.kartu.length && s.kartu.every((k) => ["siap", "tayang"].includes(k.status))).length;
+  const akhir = A.tambahHari(senin, 6);
+  const gaya = { day: "numeric", month: "short", year: "numeric" };
+  const mulai = tgl(senin, senin.slice(0, 4) === akhir.slice(0, 4) ? { ...gaya, year: undefined } : gaya);
+  return el("section", { "aria-labelledby": "judul-minggu" },
+    el("div", { kelas: "spread wkhead" },
+      el("div", { kelas: "row" }, el("h2", { id: "judul-minggu" }, nama),
+        el("span", { kelas: "wkdate" }, ikon("calendar"), `${mulai} – ${tgl(akhir, gaya)}`)),
+      el("div", { kelas: "row" },
+        el("div", { kelas: "weekmark", title: "Slot siap tayang atau sudah tayang" }, meter(siap, slot.length), el("span", {}, `${siap} dari ${slot.length} siap`)),
+        el("div", { kelas: "row weekbuttons" },
+          beda !== 0 && hantu("Minggu ini", geser(0), "kini", { kelas: "bare" }),
+          tombolIkon("prev", "Minggu sebelumnya", geser(-1), "mundur"),
+          tombolIkon("chev", "Minggu berikutnya", geser(1), "maju")))),
+    el("div", { kelas: "agenda" }, slot.map((s) => (s.kartu.length ? s.kartu : [null]).map((k) => gambarSlot(s, kini, k)))),
     lain.length > 0 && el("p", { kelas: "lain redup" }, "Di luar jadwal: ", lain.flatMap((k, i) => [i ? ", " : "", `${tgl(k.tanggal)} `, tombolJudul(k, "lain")])));
 }
 
-function gambarSlot(s, kini) {
-  return el("div", { kelas: `slot${s.tanggal === kini ? " hari-ini" : ""}` },
-    el("div", { kelas: "baris" }, el("h3", {}, s.nama), el("span", { kelas: "angka" }, s.tanggal === kini ? "Hari ini" : tgl(s.tanggal, { day: "numeric", month: "short" }))),
-    el("p", { kelas: "rotasi" }, `${s.pilar.map((p) => pilar(p).pendek).join(" atau ")}. ${s.format}.`),
-    s.kartu.map((k) => el("div", {}, tombolJudul(k, "slot"),
-      el("p", { kelas: "meta" }, `${namaStatus(k.status)}. ${pilar(k.pilar).pendek}`, !s.pilar.includes(k.pilar) && ", di luar rotasi hari ini", "."))),
-    s.kartu.length === 0 && (s.tanggal < kini
-      ? el("p", { kelas: "kosong" }, "Tidak ada konten.")
-      : el("button", { type: "button", kelas: "hantu bawah", "data-kunci": `isi-${s.tanggal}`, onclick: () => bukaPilih(s) }, "Isi slot ini")));
+function gambarSlot(s, kini, k) {
+  const rotasi = `${s.pilar.map((p) => pilar(p).pendek).join(" atau ")} · ${s.format}`;
+  const tanggal = el("time", { kelas: "stamp", dateTime: s.tanggal, title: `${s.nama} · ${rotasi}` },
+    el("span", {}, s.nama.slice(0, 3)), el("b", {}, s.tanggal.slice(-2)));
+  const kelas = `job${s.tanggal === kini ? " hari-ini" : ""}`;
+  if (!k) return el("article", { kelas: kelas + " lowong" }, tanggal,
+    el("div", { kelas: "topic" }, el("strong", {}, s.tanggal < kini ? "Tidak ada konten" : "Slot kosong"), el("p", { kelas: "meta" }, rotasi)),
+    s.tanggal >= kini && hantu("Isi slot ini", () => bukaPilih(s), `isi-${s.tanggal}`, { kelas: "ghost go" }));
+  const b = bacaBrief(k.catatan);
+  const bahan = !tempat.contoh && ["siap", "dikerjakan"].includes(k.status);
+  const ingat = k.status !== "tayang" && b.pengingat;
+  const lewat = A.terlambat(k, kini);
+  const label = lewat ? "Lewat target" : ingat ? ingat.judul : k.status === "ide" && b.judul ? "Brief disetujui" : namaStatus(k.status);
+  const info = ingat ? ingat.tanggal.replace(/\s+\d{4}$/, "") : label !== namaStatus(k.status) ? namaStatus(k.status)
+    : k.status === "tayang" ? (k.hasil ? "Hasil tercatat" : "Hasil " + tgl(A.tambahHari(k.tanggal, A.HARI_CATAT))) : "";
+  const keterangan = el("small", {}, info);
+  return el("article", { kelas }, tanggal, gambarSampul(k, keterangan),
+    el("div", { kelas: "topic" },
+      hantu(judulTampil(k, b), () => keDetail(k.id), `slot-${k.id}`, { kelas: "jobtitle", title: k.judul }),
+      el("div", { kelas: "subjudul" }, el("code", {}, k.id), el("span", { kelas: "dot" }), pilar(k.pilar).pendek,
+        el("span", { kelas: "dot" }), k.format, !s.pilar.includes(k.pilar) && el("span", { kelas: "awas" }, "Di luar rotasi"))),
+    el("div", { kelas: "stateline" }, el("span", { kelas: `inline state${ingat || lewat ? " warn" : ""}` },
+      ikon(ingat || lewat ? "time" : ["siap", "tayang"].includes(k.status) ? "done" : "clip"), label), keterangan),
+    hantu([bahan ? "Buka bahan" : b.hook && k.status === "ide" ? "Baca brief" : "Lihat kartu", ikon("right")],
+      () => bahan ? bukaBahan(k.id) : keDetail(k.id), `aksi-slot-${k.id}`, { kelas: `${bahan && k.status === "siap" ? "primary" : "ghost"} go` }));
+}
+
+function filter(nama, label, pilihan) {
+  return el("select", { kelas: "filt", "aria-label": label, "data-kunci": "saring-" + nama,
+    onchange: (e) => { saring[nama] = e.target.value; kait.gambar(); } },
+    pilihan.map(([value, teks]) => el("option", { value, selected: saring[nama] === value }, teks)));
+}
+
+function daftar(kartu, kini) {
+  if (!kartu.length) return el("div", { kelas: "jobselse" },
+    el("p", {}, papan.kartu.length ? "Tidak ada konten yang cocok." : "Belum ada ide. Mulai dari tombol Tambah ide."),
+    papan.kartu.length > 0 && hantu("Tampilkan semua", () => { Object.assign(saring, { pilar: "", cari: "", waktu: "semua" }); kait.gambar(); }));
+  return el("div", { kelas: "library" },
+    el("div", { kelas: "thead" }, ["Judul", "Pilar", "Format", "Target tayang"].map((n) => el("span", {}, n))),
+    kartu.map((k) => hantu([
+      el("span", { kelas: "row" }, el("code", { kelas: "mono" }, k.id), el("b", {}, judulTampil(k))),
+      el("span", {}, pilar(k.pilar).pendek), el("span", {}, k.format),
+      el("span", { kelas: A.terlambat(k, kini) ? "awas" : "" }, k.tanggal ? tgl(k.tanggal) : "Belum diatur",
+        k.status !== "ide" && el("small", {}, namaStatus(k.status))), ikon("chev"),
+    ], () => keDetail(k.id), `daftar-${k.id}`, { kelas: "story" })));
+}
+
+function gambarPapan(kini) {
+  const cari = saring.cari.trim().toLowerCase();
+  const cocok = papan.kartu.filter((k) =>
+    (saring.waktu === "semua" || (saring.waktu === "belum" ? !k.tanggal : k.tanggal && A.seninDari(k.tanggal) === senin))
+    && (!saring.pilar || k.pilar === Number(saring.pilar))
+    && (!cari || [k.id, k.judul, k.sumber, k.catatan, k.format, pilar(k.pilar).nama].some((t) => t.toLowerCase().includes(cari))));
+  const mode = (kanban, ikonMode, label) => {
+    const tombol = tombolIkon(ikonMode, label, () => {
+      if (kanban === kolomAktif) return;
+      kolomAktif = kanban;
+      // Kanban pertama kali menampilkan semua status, termasuk kartu terjadwal.
+      saring = kanban ? filterKanban : filterDaftar;
+      kait.gambar();
+    }, "mode-" + ikonMode);
+    tombol.setAttribute("aria-pressed", String(kolomAktif === kanban));
+    return tombol;
+  };
+  return el("section", { "aria-labelledby": "judul-papan" },
+    el("div", { kelas: "spread listbar" }, el("h2", { id: "judul-papan" }, "Antrean konten", el("span", { kelas: "mono" }, cocok.length)),
+      el("div", { kelas: "row query" },
+        el("label", { kelas: "search" }, ikon("search"), kotakCari()),
+        filter("pilar", "Saring pilar", [["", "Semua pilar"], ...A.PILAR.map((p) => [String(p.id), p.pendek])]),
+        filter("waktu", "Saring jadwal", [["belum", "Belum terjadwal"], ["semua", "Semua konten"], ["pekan", "Pekan pilihan"]]),
+        el("div", { kelas: "seg boardtoggle", role: "group", "aria-label": "Tampilan antrean" }, mode(false, "list", "Daftar"), mode(true, "board", "Kanban")))),
+    kolomAktif ? el("div", { kelas: "papan" }, A.STATUS.map((s) => gambarKolom(s, cocok.filter((k) => k.status === s.id), kini))) : daftar(cocok, kini));
 }
 
 const urutTanggal = (a, b) => (a.tanggal || "9999").localeCompare(b.tanggal || "9999") || Number(a.id.slice(1)) - Number(b.id.slice(1));
 
-function gambarPapan(kini) {
-  const cari = saring.cari.trim().toLowerCase();
-  const cocok = papan.kartu.filter((k) => (!saring.pilar || k.pilar === Number(saring.pilar))
-    && (!cari || [k.id, k.judul, k.sumber, k.catatan].some((t) => t.toLowerCase().includes(cari))));
-  return el("section", { kelas: "bagian", "aria-labelledby": "judul-papan" },
-    el("div", { kelas: "kepala-bagian" }, el("h2", { id: "judul-papan" }, "Semua konten"),
-      el("div", { kelas: "kanan saring" },
-        el("select", { "aria-label": "Saring pilar", "data-kunci": "saring-pilar", onchange: (e) => { saring.pilar = e.target.value; kait.gambar(); } },
-          el("option", { value: "" }, "Semua pilar"), A.PILAR.map((p) => el("option", { value: String(p.id), selected: saring.pilar === String(p.id) }, p.pendek))),
-        kotakCari())),
-    el("div", { kelas: "papan" }, A.STATUS.map((s) => gambarKolom(s, cocok.filter((k) => k.status === s.id), kini))));
-}
-
 function kotakCari() {
-  const n = el("input", { type: "search", placeholder: "Cari judul atau catatan", "aria-label": "Cari konten", value: saring.cari, "data-kunci": "cari" });
+  const n = el("input", { type: "search", placeholder: "Cari konten", "aria-label": "Cari konten", value: saring.cari, "data-kunci": "cari" });
   n.addEventListener("input", () => {
     saring.cari = n.value;
     kait.gambar();
@@ -75,7 +158,7 @@ function kotakCari() {
 function gambarKolom(s, kartu, kini) {
   const urut = s.id === "ide" ? kartu : kartu.sort(s.id === "tayang" ? (a, b) => urutTanggal(b, a) : urutTanggal);
   const tampil = s.id === "tayang" && !semuaTayang ? urut.slice(0, 12) : urut;
-  const disaring = saring.pilar || saring.cari.trim();
+  const disaring = saring.waktu !== "semua" || saring.pilar || saring.cari.trim();
   const kolom = el("section", { kelas: "kolom", "aria-labelledby": `kolom-${s.id}` },
     el("header", {}, el("h3", { id: `kolom-${s.id}` }, s.nama), el("span", { kelas: "angka" }, String(kartu.length))),
     el("ul", {}, tampil.map((k) => el("li", {}, gambarKartu(k, kini)))),
@@ -116,9 +199,9 @@ function gambarKartu(k, kini) {
     k.status === "tayang" && gambarHasil(k, kini),
     k.asal && el("p", { kelas: "meta" }, `Dari ${k.asal}.`),
     (lanjut || k.tautan) && el("div", { kelas: "jejer" }, ["dikerjakan", "siap"].includes(k.status) && !tempat.contoh
-      && el("button", { type: "button", kelas: "hantu", "data-kunci": `bahan-${k.id}`, "aria-label": `Bahan: ${k.judul}`, onclick: () => bukaBahan(k.id) }, "Bahan"),
+      && el("button", { type: "button", kelas: "hantu", "data-kunci": `bahan-${k.id}`, "aria-label": `Bahan: ${judulTampil(k)}`, onclick: () => bukaBahan(k.id) }, "Bahan"),
     k.tautan && el("a", { href: k.tautan, target: "_blank", rel: "noopener noreferrer" }, "Lihat postingan"),
-    lanjut && el("button", { type: "button", kelas: "hantu", "data-kunci": `lanjut-${k.id}`, "aria-label": `${lanjut[1]}: ${k.judul}`, onclick: () => pindahkan(k.id, lanjut[0]) }, lanjut[1])));
+    lanjut && el("button", { type: "button", kelas: "hantu", "data-kunci": `lanjut-${k.id}`, "aria-label": `${lanjut[1]}: ${judulTampil(k)}`, onclick: () => pindahkan(k.id, lanjut[0]) }, lanjut[1])));
   n.addEventListener("dragstart", (e) => { diangkat = k.id; e.dataTransfer.setData("text/plain", k.id); e.dataTransfer.effectAllowed = "move"; n.classList.add("diangkat"); });
   n.addEventListener("dragend", () => { diangkat = null; n.classList.remove("diangkat"); });
   return n;

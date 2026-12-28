@@ -42,7 +42,7 @@ export async function panggil(jalan, metode = "GET", kirim) {
 const laptop = {
   baca: () => panggil("papan"),
   simpan: (papan, rev) => panggil("papan", "PUT", { papan, rev }),
-  cadangan: async (untuk = "papan") => (await panggil(`cadangan?untuk=${untuk}`)).cadangan,
+  cadangan: (untuk = "papan") => panggil(`cadangan?untuk=${untuk}`),
   pulihkan: (isi) => panggil("pulihkan", "POST", isi),
 };
 function contoh() {
@@ -51,7 +51,7 @@ function contoh() {
     contoh: true,
     baca: async () => kini,
     simpan: async (papan) => { kini = { papan, rev: String(Number(kini.rev) + 1) }; return kini; },
-    cadangan: async () => [],
+    cadangan: async () => ({ cadangan: [], rev: kini.rev }),
     pulihkan: async ({ papan }) => { kini = { papan, rev: String(Number(kini.rev) + 1) }; return kini; },
   };
 }
@@ -90,7 +90,7 @@ export let antre = Promise.resolve();
 export function jalankan(perubahan, pesan) {
   const kerja = async () => {
     for (let coba = 0; ; coba += 1) {
-      const sebelum = papan.kartu;
+      const sebelum = { kartu: papan.kartu, mingguan: papan.mingguan };
       const baru = perubahan(papan);
       try {
         terima(await tempat.simpan(baru, rev));
@@ -110,9 +110,12 @@ export function jalankan(perubahan, pesan) {
   return hasil.catch((e) => { tangani(e); return false; });
 }
 
-function urungkan(kartu, revSetelah) {
+function urungkan(sebelum, revSetelah) {
   if (rev !== revSetelah) { kabar("Tidak bisa diurungkan karena papan sudah berubah lagi. Pakai menu Cadangan.", { gagal: true }); return; }
-  jalankan((p) => ({ ...p, kartu }), "Diurungkan.");
+  jalankan((p) => {
+    if (rev !== revSetelah) throw new Error("Papan sudah berubah lagi. Pakai menu Cadangan.");
+    return { ...p, ...sebelum };
+  }, "Diurungkan.");
 }
 
 export function tangani(e) {
@@ -123,9 +126,30 @@ export function tangani(e) {
 
 export function setelahAntre(kerja) { antre = antre.then(kerja, kerja); return antre; }
 
-export async function salin(teks, nama) {
-  try { await navigator.clipboard.writeText(teks); kabar(`${nama} disalin.`); }
-  catch { kabar("Browser menolak menyalin. Blok teksnya, lalu tekan Ctrl+C.", { gagal: true }); }
+export async function salin(teks, nama, tombol) {
+  const d = tombol?.closest("dialog[open]") ?? document.activeElement?.closest("dialog[open]");
+  function lapor(pesan, gagal = false) {
+    if (!d?.open) return kabar(pesan, { gagal });
+    let n = d.querySelector(".status-salin");
+    if (!n) {
+      n = el("p", { kelas: "status-salin", role: "status" });
+      d.append(n);
+      d.addEventListener("close", () => n.remove(), { once: true });
+    }
+    n.classList.toggle("salah", gagal);
+    n.textContent = pesan;
+    n.scrollIntoView({ block: "nearest" });
+  }
+  try {
+    await navigator.clipboard.writeText(teks);
+    if (!tombol || d) return lapor(`${nama} disalin.`);
+    const label = tombol.lastChild;
+    if (label.textContent === "Tersalin") return;
+    const awal = label.textContent;
+    label.textContent = "Tersalin";
+    setTimeout(() => { label.textContent = awal; }, 1800);
+  }
+  catch { lapor("Gagal menyalin. Pilih teksnya lalu gunakan Salin atau Ctrl+C.", true); }
 }
 
 const tidur = (ms) => new Promise((r) => { setTimeout(r, ms); });

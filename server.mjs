@@ -5,6 +5,7 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Alat } from "./lib/alat.mjs";
+import { miniatur } from "./lib/miniatur.mjs";
 import { rujukanKartu } from "./public/flsr.js";
 import { berkasReferensi, Gagal, lokasiBawaan, REFERENSI, Simpanan } from "./lib/simpan.mjs";
 
@@ -88,11 +89,15 @@ export function buatServer(simpanan, alat = new Alat(simpanan.berkas)) {
         if (rute === "GET /api/referensi") return kirim(200, { ...gudang.baca(), berkas: gudang.berkas });
         if (rute === "PUT /api/referensi") { const b = await badan(req); return kirim(200, gudang.simpan(b?.papan, b?.rev)); }
         if (rute === "GET /api/bedahan") return kirim(200, { hasil: alat.bedahan(referensi(url.searchParams.get("id"))) });
-        if (rute === "GET /api/cadangan") return kirim(200, { cadangan: untuk(url.searchParams.get("untuk")).cadangan() });
+        if (rute === "GET /api/cadangan") {
+          const s = untuk(url.searchParams.get("untuk"));
+          return kirim(200, { rev: s.revisi(), cadangan: s.cadangan() });
+        }
         if (rute === "POST /api/pulihkan") {
           const b = await badan(req);
           const s = untuk(b?.untuk);
-          return kirim(200, b?.papan ? s.gantiSemua(b.papan, "pulihkan dari file unduhan") : s.pulihkan(b?.nama));
+          if (b?.rev !== undefined && b.rev !== s.revisi()) throw new Gagal("bentrok", "Isi berubah sejak dibandingkan. Tinjau ulang sebelum memulihkan.");
+          return kirim(200, b?.papan ? s.gantiSemua(b.papan, "pulihkan dari file unduhan") : s.pulihkan(b?.nama, b?.versi));
         }
         if (rute === "GET /api/alat") return kirim(200, alat.daftar());
         if (rute === "GET /api/kerja") return kirim(200, { kerja: alat.kerja });
@@ -112,7 +117,8 @@ export function buatServer(simpanan, alat = new Alat(simpanan.berkas)) {
         // <img> tidak bisa membawa penanda, jadi asalnya dicek dari kepala browser.
         if (!["same-origin", "none", undefined].includes(req.headers["sec-fetch-site"])) return kirim(403, "Ditolak.", "text/plain; charset=utf-8");
         const isi = alat.slide(kartu(`#${gambar[1]}`), gambar[2]);
-        return isi ? kirim(200, isi, "image/png") : kirim(404, "Tidak ada.", "text/plain; charset=utf-8");
+        if (!isi) return kirim(404, "Tidak ada.", "text/plain; charset=utf-8");
+        return kirim(200, url.searchParams.get("mini") === "1" ? await miniatur(isi) : isi, "image/png");
       }
       const media = /^\/media\/(\d{2,6})\/([^/]+)$/.exec(url.pathname);
       if (media) {
