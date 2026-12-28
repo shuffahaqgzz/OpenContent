@@ -16,10 +16,10 @@ export function buatIsian(dialog, { kelompok, periksa, simpan, hapus, sesuaikan 
   const alat = el("div", { kelas: "lebar jejer" });
   const info = el("div", { kelas: "lebar" });
   const pesan = el("p", { kelas: "salah", role: "alert", id: `${dialog.id}-salah`, hidden: true });
-  const tombolHapus = el("button", { type: "button", kelas: "hantu bahaya", onclick: async () => { if (await hapus(dibuka.id)) tutup(); } }, "Hapus");
+  const tombolHapus = hapus && el("button", { type: "button", kelas: "hantu bahaya", onclick: async () => { if (await hapus(dibuka.id)) tutup(); } }, "Hapus");
   const buang = el("button", { type: "button", kelas: "hantu", onclick: () => tutup() }, "Buang perubahan");
   const belum = el("div", { kelas: "kaki-dialog belum-simpan", role: "alert", hidden: true }, el("p", {}, "Perubahan di sini belum disimpan."), buang, el("button", { type: "submit", kelas: "utama" }, "Simpan"));
-  const form = el("form", { novalidate: true },
+  const form = el("form", { novalidate: true, id: "form-" + dialog.id },
     el("div", { kelas: "kepala-dialog" }, kepala, el("button", { type: "button", kelas: "hantu", onclick: () => cobaTutup() }, "Tutup")), alat,
     kelompok.map((k, i) => {
       const isi = k.bidang.map(buat);
@@ -46,7 +46,8 @@ export function buatIsian(dialog, { kelompok, periksa, simpan, hapus, sesuaikan 
     if (nama) { const n = f[nama]; const lipat = n.closest("details"); if (lipat) lipat.open = true; n.setAttribute("aria-invalid", "true"); n.setAttribute("aria-describedby", pesan.id); n.focus(); }
   }
   const segarkan = (mengetik) => info.replaceChildren(...[sesuaikan(baca(), f, mengetik)].flat().filter(Boolean));
-  form.addEventListener("input", () => segarkan(true));
+  form.addEventListener("input", () => { belum.hidden = true; segarkan(true); });
+  window.addEventListener("beforeunload", (e) => { if (dialog.open && berubah()) e.preventDefault(); });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const isi = baca();
@@ -75,7 +76,7 @@ export function buatIsian(dialog, { kelompok, periksa, simpan, hapus, sesuaikan 
       kepala.textContent = judul;
       alat.hidden = tombol.length === 0;
       alat.replaceChildren(...tombol);
-      tombolHapus.hidden = !id;
+      if (tombolHapus) tombolHapus.hidden = !id;
       belum.hidden = true;
       salah();
       dibuka = { id, awal: baca(), tambahan };

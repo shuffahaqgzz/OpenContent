@@ -5,7 +5,7 @@ import { gudangContoh } from "./contoh.js";
 export let gudang = null;
 export let galat = null; // { pesan, bisaPulih }
 export let berkasGudang = "";
-let rev = null;
+export let rev = null;
 let kini = null; // hanya untuk versi contoh
 
 const simpanan = {

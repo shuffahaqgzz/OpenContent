@@ -7,6 +7,8 @@ import { $, el, hantu, hariIni, jalankan, kabar, kait, panggil, papan, pilar, ta
 import { buatIsian } from "./isian.js";
 import { bukaKartu } from "./kartu.js";
 import { bukaCadangan } from "./cadangan.js";
+import { ikon, meter, nomor } from "./tampilan.js";
+import { aksi, bilah, cariTeks, kosong, panel, periksa, pilih, tab, tinjau, tombol, tutupPanel } from "./panel.js";
 
 const angka = (n) => (n === null ? "–" : n.toLocaleString("id-ID"));
 const pilihanPilar = A.PILAR.map((p) => [String(p.id), p.nama]);
@@ -96,7 +98,7 @@ export function bukaReferensi(id, isi, fokus) {
       r.tautan && el("a", { kelas: "hantu", href: r.tautan, target: "_blank", rel: "noopener noreferrer" }, "Buka tautan"),
       !tempat.contoh && alamatBedah(r.tautan) && hantu("Bedah isinya", lalu(() => bedahReferensi(id))),
       kartu && hantu(`Lihat ${kartu.id}`, lalu(() => bukaKartu(kartu.id))),
-      !kartu && (r.arsip ? hantu("Kembalikan ke Sortir", lalu(() => arsipkan(id, false))) : hantu("Nilai di Sortir", lalu(() => { location.hash = "#sortir"; }))),
+      !kartu && (r.arsip ? hantu("Kembalikan ke Sortir", lalu(() => arsipkan(id, false))) : hantu("Nilai di Sortir", lalu(() => keSortir(id)))),
     ].filter(Boolean) : [],
   });
 }
@@ -159,40 +161,94 @@ function bukaAkun(id) {
 // ---------- halaman Referensi ----------
 const saring = { cari: "", pilar: "", rasio: "" };
 const bermasalah = () => [el("section", { kelas: "bagian tumpuk" }, el("h2", {}, "Referensi belum bisa dibuka"), el("p", { kelas: "salah" }, galat?.pesan ?? "Referensi belum termuat."),
-  galat?.bisaPulih && el("p", {}, "Filenya tidak diubah. Pilih cadangan untuk memulihkannya."), galat?.bisaPulih && el("div", {}, hantu("Buka Cadangan", bukaCadangan)), berkasGudang && el("p", { kelas: "jalur" }, berkasGudang))];
+  galat?.bisaPulih && el("p", {}, "Filenya tidak diubah. Pilih cadangan untuk memulihkannya."), galat?.bisaPulih && el("div", {}, hantu("Buka Cadangan", () => bukaCadangan("referensi"))), berkasGudang && el("p", { kelas: "jalur" }, berkasGudang))];
 
-const teksRasio = (r) => { const n = F.rasio(r); return n === null ? "Tanpa rasio" : `Rasio ${angka(n)}`; };
-const keadaan = (r) => (F.terpakai(r, papan) ? `Dipakai di ${r.kartu}` : r.arsip ? "Referensi saja" : "Kandidat");
 
-export function tampilReferensi(kini) {
+let daftarAkun = false;
+const rasio = (r) => F.rasio(r) === null ? "–" : `${angka(F.rasio(r))}×`;
+
+function keSortir(id) {
+  kandidat = id;
+  kelompok = "semua";
+  if (location.hash === "#sortir") periksa("sortir-" + id);
+  else {
+    window.addEventListener("hashchange", () => periksa("sortir-" + id), { once: true });
+    location.hash = "#sortir";
+  }
+}
+
+function rincian(r) {
+  const lanjut = (fn) => () => { d.close(); fn(); };
+  const d = tinjau(`Referensi ${r.id}`,
+    el("h3", {}, r.judul), el("p", { kelas: "muted" }, [r.akun, r.platform, pilar(r.pilar).nama].filter(Boolean).join(" · ")),
+    el("div", { kelas: "miniroll" }, [[r.ukuran, angka(r.angka)], ["Rata-rata akun", angka(r.rata)], ["Rasio", rasio(r)]].map(([nama, nilai]) =>
+      el("div", {}, el("small", {}, nama), el("b", {}, nilai)))),
+    [["Hook", r.hook], ["Pola", r.pola], ["Pembeda", r.pembeda]].map(([nama, isi]) =>
+      el("div", {}, el("h3", {}, nama), el("p", { kelas: "redup" }, isi || "Belum ditulis."))),
+    el("div", { kelas: "jejer" },
+      r.tautan && el("a", { kelas: "bare", href: r.tautan, target: "_blank", rel: "noopener noreferrer" }, "Buka sumber", ikon("open")),
+      !tempat.contoh && alamatBedah(r.tautan) && tombol("Bedah isinya", lanjut(() => bedahReferensi(r.id)), "bedah-" + r.id, "bare")),
+    el("div", { kelas: "jejer" },
+      tombol("Edit referensi", lanjut(() => bukaReferensi(r.id)), "edit-" + r.id),
+      F.terpakai(r, papan) ? tombol(`Lihat ${r.kartu}`, lanjut(() => bukaKartu(r.kartu)), "kartu-ref", "primary") :
+        r.arsip ? tombol("Kembalikan ke Sortir", lanjut(() => arsipkan(r.id, false)), "pulih-ref", "primary") :
+          tombol(["Nilai di Sortir", ikon("right")], lanjut(() => keSortir(r.id)), "nilai-ref", "primary")));
+}
+
+function barisRef(r) {
+  const s = F.skor(r);
+  const status = F.terpakai(r, papan) ? `Di ${r.kartu}` : r.arsip ? "Diarsipkan" : !s.lengkap ? "Belum dinilai" : s.lolos ? "Lolos" : "Ditinjau";
+  return tombol([
+    el("span", { kelas: "combo" }, el("code", {}, r.id), el("span", {}, el("b", {}, r.judul),
+      el("small", {}, [r.akun, r.platform, r.ukuran !== "Tayangan" && r.ukuran].filter(Boolean).join(" · ")))),
+    el("span", {}, pilar(r.pilar).pendek), el("span", { title: r.ukuran }, angka(r.angka)), el("span", {}, angka(r.rata)),
+    el("span", { kelas: "factor" }, el("b", {}, rasio(r)), el("progress", { value: Math.min(F.rasio(r) || 0, 8), max: 8, "aria-hidden": "true" })),
+    el("span", {}, status), ikon("chev"),
+  ], () => rincian(r), `ref-${r.id}`, "tableline");
+}
+
+function barisAkun(a, kini) {
+  const basi = a.dicek && A.selisihHari(a.dicek, kini) > F.HARI_CEK_AKUN;
+  return el("div", { kelas: "tableline" },
+    el("div", {}, tombol(a.nama, () => bukaAkun(a.id), `akun-${a.id}`, "jobtitle"),
+      el("small", { kelas: basi || !a.rata ? "warn" : "" }, !a.rata ? "Rata-rata belum diisi" :
+        `${a.ukuran} · ${basi ? "Hitung lagi" : a.dicek ? "Dicek " + tgl(a.dicek) : "Belum dicek"}`)),
+    el("span", {}, a.platform), el("span", {}, pilar(a.pilar).pendek), el("span", {}, angka(a.rata)),
+    tombol([ikon("plus"), "Referensi"], () => bukaReferensi(null, {
+      akun: a.nama, platform: a.platform, pilar: a.pilar, ukuran: a.ukuran, rata: a.rata,
+    }), `dari-${a.id}`, "ghost", { "aria-label": `Tambah referensi dari ${a.nama}` }));
+}
+
+function tampilReferensi(kini) {
   if (!gudang) return bermasalah();
-  const cocok = F.cariReferensi(gudang, { cari: saring.cari, pilar: saring.pilar, rasioMin: Number(saring.rasio) }).reverse();
-  const pilih = (nama, label, isi) => el("select", { "aria-label": label, "data-kunci": `ref-${nama}`, onchange: (e) => { saring[nama] = e.target.value; kait.gambar(); } }, isi.map(([v, t]) => el("option", { value: v, selected: saring[nama] === v }, t)));
-  const kotak = el("input", { type: "search", placeholder: "Cari hook, pola, atau akun", "aria-label": "Cari referensi", value: saring.cari, "data-kunci": "ref-cari", oninput: (e) => { saring.cari = e.target.value; kait.gambar(); } });
+  const akun = daftarAkun;
+  const reset = () => { Object.assign(saring, { cari: "", pilar: "", rasio: "" }); kait.gambar(); };
+  const ubah = (nama) => (v) => { saring[nama] = v; kait.gambar(); };
+  const daftar = akun ? gudang.akun.filter((a) =>
+    (!saring.pilar || a.pilar === Number(saring.pilar)) && [a.nama, a.platform].join(" ").toLowerCase().includes(saring.cari.trim().toLowerCase())) :
+    F.cariReferensi(gudang, { cari: saring.cari, pilar: saring.pilar, rasioMin: Number(saring.rasio) }).reverse();
+  const kepala = akun ? ["Akun", "Platform", "Pilar", "Rata-rata", ""] : ["Judul dan akun", "Pilar", "Angka", "Rata-rata", "Rasio", "Status", ""];
+  aksi(akun ? tombol([ikon("plus"), "Tambah akun"], () => bukaAkun(null), "tambah-akun", "primary") :
+    tombol([ikon("plus"), "Tambah referensi"], () => bukaReferensi(null), "tambah-referensi", "primary"));
+  const ada = akun ? gudang.akun.length : gudang.referensi.length;
   return [
-    el("section", { kelas: "bagian", "aria-labelledby": "judul-daftar-referensi" },
-      el("div", { kelas: "kepala-bagian" }, el("h2", { id: "judul-daftar-referensi" }, "Referensi"), el("span", { kelas: "angka" }, String(cocok.length)),
-        el("div", { kelas: "kanan" }, hantu("Tambah referensi", () => bukaReferensi(null), "tambah-referensi"))),
-      el("div", { kelas: "kanan saring baris-saring" }, pilih("pilar", "Saring pilar", [["", "Semua pilar"], ...A.PILAR.map((p) => [String(p.id), p.pendek])]),
-          pilih("rasio", "Saring rasio", [["", "Semua rasio"], ["3", "Rasio 3 ke atas"], ["5", "Rasio 5 ke atas"]]), kotak),
-      el("p", { kelas: "redup petunjuk" }, "Rasio adalah angka konten dibagi rata-rata akunnya. 3 layak dilihat, 5 ke atas layak dibedah."),
-      cocok.length ? el("ul", { kelas: "baris-daftar" }, cocok.map((r) => el("li", {}, el("div", {},
-        el("button", { type: "button", kelas: "judul-tombol", "data-kunci": `ref-${r.id}`, onclick: () => bukaReferensi(r.id) }, r.judul),
-        el("p", { kelas: "meta" }, `${r.id}, ${pilar(r.pilar).pendek}${r.akun ? `, ${r.akun} di ${r.platform}` : ""}. ${keadaan(r)}.`),
-        r.pola ? el("p", { kelas: "ringkas" }, `Pola: ${r.pola}`) : r.hook && el("p", { kelas: "ringkas" }, `Hook: ${r.hook}`)),
-      el("span", { kelas: `angka${(F.rasio(r) ?? 0) >= F.LAYAK_BEDAH ? " menonjol" : ""}` }, teksRasio(r)))))
-        : el("p", { kelas: "redup" }, gudang.referensi.length ? "Tidak ada yang cocok." : "Belum ada referensi. Tambahkan satu, atau simpan bahan dari Inbox.")),
-    el("section", { kelas: "bagian", "aria-labelledby": "judul-akun" },
-      el("div", { kelas: "kepala-bagian" }, el("h2", { id: "judul-akun" }, "Akun pantauan"), el("div", { kelas: "kanan" }, hantu("Tambah akun", () => bukaAkun(null), "tambah-akun"))),
-      el("p", { kelas: "redup petunjuk" }, "Pantau 5–10 akun. Rata-ratanya dipakai otomatis saat nama akunnya dipilih di referensi."),
-      gudang.akun.length ? el("ul", { kelas: "baris-daftar" }, gudang.akun.map((a) => {
-        const basi = a.dicek && A.selisihHari(a.dicek, kini) > F.HARI_CEK_AKUN;
-        return el("li", {}, el("div", {}, el("button", { type: "button", kelas: "judul-tombol", "data-kunci": `akun-${a.id}`, onclick: () => bukaAkun(a.id) }, a.nama),
-          el("p", { kelas: "meta" }, `${a.platform}, ${pilar(a.pilar).pendek}. `, a.rata === null ? el("span", { kelas: "awas" }, "Rata-ratanya belum diisi.") : `Rata-rata ${angka(a.rata)} ${a.ukuran.toLowerCase()}, dicek ${tgl(a.dicek || kini, { day: "numeric", month: "short" })}.`, basi && el("span", { kelas: "awas" }, " Sudah lebih dari sebulan, hitung lagi."))),
-        hantu("Tambah referensi", () => bukaReferensi(null, { akun: a.nama, platform: a.platform, pilar: a.pilar, ukuran: a.ukuran, rata: a.rata }), `dari-${a.id}`, { "aria-label": `Tambah referensi dari ${a.nama}` }));
-      })) : el("p", { kelas: "redup" }, "Belum ada akun pantauan.")),
+    bilah(tab("gudang", "Daftar riset", akun ? "akun" : "ref", [["ref", "Referensi", gudang.referensi.length], ["akun", "Akun pantauan", gudang.akun.length]],
+      (v) => { daftarAkun = v === "akun"; reset(); }),
+    cariTeks("ref-cari", akun ? "Cari akun" : "Cari pola atau judul", saring.cari, ubah("cari")),
+    pilih("ref-pilar", "Saring pilar", saring.pilar, [["", "Semua pilar"], ...A.PILAR.map((p) => [p.id, p.pendek])], ubah("pilar")),
+    !akun && pilih("ref-rasio", "Saring rasio", saring.rasio, [["", "Semua rasio"], ["3", "Minimal 3×"], ["5", "Minimal 5×"]], ubah("rasio"))),
+    daftar.length ? el("div", { kelas: "tabular " + (akun ? "acctable" : "sourceTable") },
+      el("div", { kelas: "tableline thead2" }, kepala.map((t) => el("span", {}, t))),
+      daftar.map((x) => akun ? barisAkun(x, kini) : barisRef(x))) :
+      ada ? kosong("Tidak ada yang cocok.", tombol("Hapus filter", reset)) :
+        kosong(akun ? "Belum ada akun pantauan." : "Belum ada referensi.", !akun && el("a", { href: "#inbox", kelas: "ghost" }, "Buka Inbox", ikon("right"))),
+    el("div", { kelas: "spread footline" }, el("small", {}, `${daftar.length} ${akun ? "akun" : "referensi"}`),
+      el("small", {}, akun ? "Pantau 5–10 akun. Rata-rata terisi otomatis saat memilih akun di referensi." :
+        "Rasio membandingkan angka konten dengan rata-rata akun. Mulai 3× layak dilihat, 5× layak dibedah.")),
   ];
 }
+
+export { tampilReferensi };
 
 // ---------- halaman Sortir ----------
 async function jadikanKartu(r) {
@@ -204,43 +260,139 @@ async function jadikanKartu(r) {
   return undefined;
 }
 
-function pembeda(r) {
-  const n = el("input", { value: r.pembeda, maxlength: F.TEKS.pembeda, autocomplete: "off", "data-kunci": `beda-${r.id}`, placeholder: "Apa yang bakal beda dari aslinya?" });
-  const simpan = () => { const v = n.value.trim(); const kiniRef = gudang?.referensi.find((x) => x.id === r.id); if (kiniRef && kiniRef.pembeda !== v) ubahGudang((g) => F.ubahReferensi(g, r.id, { pembeda: v }), `Pembeda ${r.id} disimpan.`); };
-  // Jeda sebentar: menyimpan menggambar ulang halaman, dan klik yang sedang berjalan tidak boleh hilang.
-  n.addEventListener("blur", () => setTimeout(simpan, 250));
-  n.addEventListener("keydown", (e) => { if (e.key === "Enter") simpan(); });
-  return el("label", { kelas: "isian lebar" }, "Pembeda, satu kalimat", n);
+
+let kandidat = "";
+let kelompok = "semua";
+const label = { pilar: "Pilar", bukti: "Bukti", kerja: "Pengerjaan", beda: "Pembeda" };
+
+function aturan() {
+  tinjau("Aturan FLSR", el("p", {}, `Minimal ${F.LOLOS} dari ${F.TOTAL}. Pilar, Bukti, dan Pembeda wajib lebih dari nol. Pilih dari tiga teratas dan tulis pembedanya sebelum membuat kartu.`),
+    el("div", {}, el("h3", {}, "Performa"), el("p", {}, "Tanpa angka atau di bawah 3× mendapat 0. Mulai 3× mendapat 1. Mulai 5× mendapat 2.")),
+    F.KRITERIA.map((k) => el("div", {}, el("h3", {}, k.nama), k.arti.map((t, i) => el("p", { kelas: "redup" }, `${i} · ${t}`)))));
 }
 
-function kartuNilai(r) {
-  const s = F.skor(r);
-  const n = F.rasio(r);
-  const mulai = F.KRITERIA.some((k) => r.nilai[k.id] !== null);
-  return el("li", { kelas: "kandidat" },
-    el("div", { kelas: "kepala-kandidat" }, el("div", {}, el("button", { type: "button", kelas: "judul-tombol", "data-kunci": `sortir-${r.id}`, onclick: () => bukaReferensi(r.id) }, r.judul),
-      el("p", { kelas: "meta" }, `${r.id}, ${pilar(r.pilar).pendek}. Performa ${s.performa} dari 2, ${n === null ? "tanpa rasio" : `rasio ${angka(n)}`}.`)),
-    el("span", { kelas: "total angka", "aria-label": `Total ${s.total} dari ${F.TOTAL}` }, `${s.total}/${F.TOTAL}`)),
-    el("div", { kelas: "empat" }, F.KRITERIA.map((k) => el("label", { kelas: "isian" }, k.nama,
-      el("select", { "data-kunci": `nilai-${k.id}-${r.id}`, onchange: (e) => { const v = e.target.value; ubahGudang((g) => F.nilai(g, r.id, k.id, v === "" ? null : Number(v))); } },
-        el("option", { value: "", selected: r.nilai[k.id] === null }, "Belum dinilai"), k.arti.map((t, i) => el("option", { value: String(i), selected: r.nilai[k.id] === i }, `${i}. ${t}`)))))),
-    pembeda(r),
-    el("div", { kelas: "kaki-dialog" }, el("p", { kelas: `meta${mulai && s.lengkap && !s.lolos ? " awas" : ""}` }, s.lolos ? (r.pembeda ? "Lolos." : "Lolos. Tulis pembedanya sebelum dijadikan kartu.") : mulai ? s.alasan : "Belum dinilai."),
-      hantu("Simpan sebagai referensi saja", () => arsipkan(r.id, true), `arsip-${r.id}`, { "aria-label": `Simpan ${r.id} sebagai referensi saja` })));
+function nilai(r, k) {
+  const n = r.nilai[k.id];
+  return el("div", { kelas: "pointrow" }, el("span", {}, el("b", {}, label[k.id]), el("small", {}, k.arti[n] ?? "Belum dinilai")),
+    el("div", { kelas: "seg", role: "group", "aria-label": k.nama }, k.arti.map((t, i) => {
+      const judul = `${label[k.id]} ${i} · ${t}` + (n === i ? " · Tekan lagi untuk mengosongkan" : "");
+      return tombol(String(i), () => {
+        ubahGudang((g) => F.nilai(g, r.id, k.id, n === i ? null : i)).then((ok) => {
+          if (!ok || location.hash !== "#sortir" || kelompok === "semua") return;
+          // Nilai terakhir bisa memindahkan kandidat keluar dari filter aktif.
+          if (!document.querySelector(`[data-kunci="sortir-${r.id}"]`)) {
+            tutupPanel();
+            kait.gambar();
+            document.querySelector(`[data-kunci="skor-${kelompok}"]`)?.focus();
+            kabar(kelompok === "cek" ? `${r.id} lolos. Lihat di Kandidat.` : `${r.id} keluar dari tiga teratas.`);
+          }
+        });
+      }, `nilai-${k.id}-${r.id}-${i}`, "i", { title: judul, "aria-label": judul, "aria-pressed": String(i === n) });
+    })));
 }
 
-export function tampilSortir(kini) {
-  if (!gudang) return bermasalah();
-  const semua = F.kandidat(gudang, papan).reverse();
-  const atas = F.teratas(gudang, papan);
-  const sudah = F.diambilMinggu(gudang, papan, kini);
+function skorTampil(r, s) {
+  const mulai = F.KRITERIA.some(({ id }) => r.nilai[id] !== null);
+  return { angka: mulai ? String(s.total) : "–", tahap: s.lengkap ? "Final" : mulai ? "Sementara" : "Belum dinilai" };
+}
+
+let tersimpan = null;
+function penilaian(r, s, lolos) {
+  const skor = skorTampil(r, s);
+  const beda = el("textarea", { rows: 2, maxLength: F.TEKS.pembeda, value: r.pembeda, "data-kunci": `beda-${r.id}`, placeholder: "Tulis pembeda konten lo" });
+  const pesan = el("p", { kelas: "subtle", role: "status" });
+  const status = el("div", { kelas: "savehint", role: "status" });
+  if (tersimpan?.id === r.id && tersimpan.teks === r.pembeda) {
+    const { sebelum, teks } = tersimpan;
+    status.append("Tersimpan", tombol("Urungkan", () => {
+      tersimpan = null;
+      ubahGudang((g) => {
+        if (g.referensi.find((x) => x.id === r.id)?.pembeda !== teks) throw new Error("Pembeda sudah berubah. Periksa lagi sebelum mengedit.");
+        return F.ubahReferensi(g, r.id, { pembeda: sebelum });
+      });
+    }, "urung-beda-" + r.id, "bare"));
+  }
+  let berubah = false;
+  let proses;
+  function simpan() {
+    if (!berubah) return proses;
+    berubah = false;
+    const v = beda.value.trim();
+    const sebelum = gudang?.referensi.find((x) => x.id === r.id)?.pembeda;
+    if (v !== sebelum) {
+      status.textContent = "Menyimpan…";
+      tersimpan = { id: r.id, teks: v, sebelum };
+      proses = ubahGudang((g) => F.ubahReferensi(g, r.id, { pembeda: v })).then((ok) => {
+        if (!ok) { berubah = true; status.textContent = "Belum tersimpan. Tekan Enter untuk mencoba lagi."; }
+        return ok;
+      });
+    } else {
+      status.textContent = "";
+    }
+    return proses;
+  }
+  const ambil = tombol(["Jadikan kartu", ikon("right")], () => {
+    const d = tinjau("Jadikan kartu ide", el("h3", {}, r.judul), el("p", {}, `${pilar(r.pilar).nama} · ${r.format || "Carousel"} · Belum terjadwal`),
+      el("div", {}, el("h3", {}, "Pola"), el("p", {}, r.pola || "Belum ditulis.")),
+      el("div", {}, el("h3", {}, "Pembeda"), el("p", {}, beda.value.trim())),
+      el("div", { kelas: "jejer" }, tombol("Batal", () => d.close()), tombol("Buat kartu", async (e) => {
+        e.currentTarget.disabled = true;
+        d.close();
+        await simpan();
+        const item = gudang && F.teratas(gudang, papan).find((x) => x.r.id === r.id)?.r;
+        if (!item || item.pembeda !== beda.value.trim()) return kabar("Data berubah. Tinjau lagi nilai dan pembeda.", { gagal: true });
+        tutupPanel();
+        await jadikanKartu(item);
+      }, "buat-kartu", "primary")));
+  }, "ambil-" + r.id, "primary");
+  const sesuaikan = () => {
+    ambil.disabled = !lolos || !beda.value.trim();
+    pesan.textContent = !s.lolos ? s.alasan : !lolos ? "Lolos FLSR, di luar tiga teratas." :
+      !beda.value.trim() ? "Tulis pembeda sebelum membuat kartu." : "Lolos FLSR dan masuk tiga teratas.";
+  };
+  sesuaikan();
+  beda.addEventListener("input", () => { berubah = true; status.textContent = "Enter untuk menyimpan"; sesuaikan(); });
+  // Tunda penggambaran ulang agar klik di luar kolom tetap diterima.
+  beda.addEventListener("blur", () => setTimeout(simpan, 200));
+  beda.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); simpan(); } });
   return [
-    el("section", { kelas: "bagian", "aria-labelledby": "judul-teratas-sortir" }, el("div", { kelas: "kepala-bagian" }, el("h2", { id: "judul-teratas-sortir" }, "Tiga teratas"), el("span", { kelas: "redup" }, `${sudah} dari ${F.AMBIL} sudah diambil minggu ini`)),
-      atas.length ? el("ol", { kelas: "baris-daftar" }, atas.map(({ r, s }) => el("li", {}, el("div", {}, el("strong", {}, r.judul), el("p", { kelas: "meta" }, `${r.id}, nilai ${s.total} dari ${F.TOTAL}, ${teksRasio(r).toLowerCase()}.`), r.pembeda && el("p", { kelas: "ringkas" }, `Pembeda: ${r.pembeda}`)),
-        r.pembeda ? hantu("Jadikan kartu", () => jadikanKartu(r), `ambil-${r.id}`, { "aria-label": `Jadikan kartu: ${r.judul}` })
-          : hantu("Tulis pembeda", () => document.querySelector(`[data-kunci="beda-${r.id}"]`)?.focus(), `tulis-${r.id}`, { "aria-label": `Tulis pembeda: ${r.judul}` }))))
-        : el("p", { kelas: "redup" }, `Belum ada yang lolos. Totalnya harus ${F.LOLOS} ke atas, dan nilai pilar, bukti, serta pembeda tidak boleh 0.`)),
-    el("section", { kelas: "bagian", "aria-labelledby": "judul-nilai" }, el("div", { kelas: "kepala-bagian" }, el("h2", { id: "judul-nilai" }, "Nilai kandidat"), el("span", { kelas: "angka" }, String(semua.length))),
-      semua.length ? el("ul", { kelas: "daftar-kandidat" }, semua.map(kartuNilai)) : el("div", { kelas: "tumpuk" }, el("p", { kelas: "redup" }, "Tidak ada kandidat. Tambahkan referensi dulu, targetnya 10–15 per minggu."), el("div", {}, hantu("Buka Referensi", () => { location.hash = "#referensi"; }, "ke-referensi")))),
+    el("div", { kelas: "spread" }, el("small", {}, `${r.id} · ${r.akun || pilar(r.pilar).pendek}`),
+      el("div", { kelas: "inline" }, el("small", {}, skor.tahap), el("code", { kelas: "bigscore" }, skor.angka, el("small", {}, `/${F.TOTAL}`)))),
+    el("h2", {}, tombol([r.judul, ikon("open")], () => bukaReferensi(r.id), "detail-" + r.id, "judul-ref")),
+    el("div", { kelas: "pointrow" }, el("span", {}, el("b", {}, "Performa"), el("small", {}, `Rasio ${rasio(r)} · otomatis`)),
+      el("div", { kelas: "row" }, meter(s.performa, 2), el("code", {}, `${s.performa}/2`))),
+    F.KRITERIA.map((k) => nilai(r, k)), el("label", { kelas: "diff" }, "Pembeda, satu kalimat", beda), status,
+    el("div", { kelas: "spread endactions" },
+      tombol("Arsipkan", () => { tutupPanel(); arsipkan(r.id, true); }, "arsip-" + r.id, "bare", { title: "Simpan sebagai referensi saja" }), ambil), pesan,
   ];
 }
+
+function tampilSortir(kini) {
+  if (!gudang) return bermasalah();
+  const semua = F.kandidat(gudang, papan).map((r) => ({ r, s: F.skor(r) }))
+    .sort((a, b) => Number(b.s.lolos) - Number(a.s.lolos) || b.s.total - a.s.total || (F.rasio(b.r) ?? 0) - (F.rasio(a.r) ?? 0));
+  const atas = F.teratas(gudang, papan).map(({ r }) => r.id);
+  const daftar = semua.filter(({ r, s }) => kelompok === "atas" ? atas.includes(r.id) : kelompok !== "cek" || !s.lolos);
+  const aktif = daftar.find(({ r }) => kandidat === r.id) ?? daftar[0];
+  const jumlah = F.diambilMinggu(gudang, papan, kini);
+  aksi(el("div", { kelas: "weekmark" }, meter(jumlah, F.AMBIL), el("span", {}, `${jumlah} dari ${F.AMBIL} dipilih minggu ini`)));
+  const bilahNilai = bilah(tab("skor", "Daftar kandidat", kelompok, [["semua", "Kandidat", semua.length], ["atas", "Tiga teratas", atas.length], ["cek", "Perlu tinjauan"]],
+    (v) => { kelompok = v; tutupPanel(); kait.gambar(); }), tombol([ikon("info"), "Aturan FLSR"], aturan, "aturan", "bare"));
+  if (!aktif) return [bilahNilai, kosong(kelompok === "atas" ? "Belum ada yang lolos." : "Tidak ada kandidat di sini.",
+    semua.length > 0 && tombol("Semua kandidat", () => { kelompok = "semua"; kait.gambar(); }),
+    el("a", { kelas: "primary", href: "#referensi" }, "Buka Referensi"))];
+  kandidat = aktif.r.id;
+  const daftarIsi = el("div", { kelas: "indexpane sourceList" }, daftar.map((x) => {
+    const { r, s } = x;
+    const nol = F.KRITERIA.find((k) => k.wajib && r.nilai[k.id] === 0);
+    const skor = skorTampil(r, s);
+    const status = !s.lengkap ? skor.tahap : nol ? label[nol.id] + " belum cukup" : s.lolos ? "Lolos" : `Skor di bawah ${F.LOLOS}`;
+    return tombol([el("code", {}, nomor(semua.indexOf(x) + 1)), el("span", {}, el("b", {}, r.judul), el("small", {}, `${r.id} · ${rasio(r)} · ${status}`)),
+      el("span", { kelas: "ranknum" }, skor.angka, el("small", {}, `/${F.TOTAL}`)), ikon("chev")],
+    () => { kandidat = r.id; periksa("sortir-" + r.id); }, "sortir-" + r.id, "entry rankrow" + (atas.includes(r.id) ? " finalist" : ""),
+    { "aria-pressed": String(aktif === x) });
+  }));
+  return [bilahNilai, panel("scoredesk", daftarIsi, penilaian(aktif.r, aktif.s, atas.includes(kandidat)), "scorepanel")];
+}
+
+export { tampilSortir };

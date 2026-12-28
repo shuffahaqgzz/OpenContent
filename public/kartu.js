@@ -1,3 +1,4 @@
+import { judulTampil } from "./brief.js";
 import * as A from "./aturan.js";
 import { $, el, hariIni, jalankan, namaStatus, papan, pilar, salin, tempat, tgl } from "./inti.js";
 import { alamatBedah, bedah, bukaBahan, perintahAgen } from "./bahan.js";
@@ -115,6 +116,7 @@ export function cobaTutup() {
   $("buang").focus();
 }
 $("buang").addEventListener("click", tutupKartu);
+$("form-kartu").addEventListener("input", () => { $("belum-simpan").hidden = true; });
 // Browser mengabaikan pencegahan "cancel" kalau Esc ditekan berulang, jadi Esc ditangani sendiri.
 $("kartu").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); cobaTutup(); } });
 $("kartu").addEventListener("cancel", (e) => { e.preventDefault(); cobaTutup(); });
@@ -149,8 +151,8 @@ export function bukaPilih(s) {
   $("daftar-pilih").replaceChildren(el("div", { kelas: "tumpuk" },
     el("p", { kelas: "redup" }, `Rotasi hari ini: ${s.pilar.map((p) => pilar(p).nama).join(" atau ")}.`),
     cocok.length > 0 ? el("ul", { kelas: "baris-daftar" }, cocok.map((k) => el("li", {},
-      el("div", {}, k.judul, el("p", { kelas: "meta" }, `${k.id}, ${pilar(k.pilar).pendek}`, !s.pilar.includes(k.pilar) && ", di luar rotasi")),
-      el("button", { type: "button", kelas: "hantu", "aria-label": `Pakai ${k.judul}`, onclick: async () => {
+      el("div", {}, judulTampil(k), el("p", { kelas: "meta" }, `${k.id}, ${pilar(k.pilar).pendek}`, !s.pilar.includes(k.pilar) && ", di luar rotasi")),
+      el("button", { type: "button", kelas: "hantu", "aria-label": `Pakai ${judulTampil(k)}`, onclick: async () => {
         $("pilih").close();
         await jalankan((p) => A.ubah(p, k.id, { tanggal: s.tanggal }), `${k.id} dijadwalkan ${tgl(s.tanggal)}.`);
       } }, "Pakai")))) : el("p", {}, "Belum ada ide yang belum terjadwal."),

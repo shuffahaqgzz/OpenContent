@@ -15,7 +15,7 @@ export function papanContoh(hariIni) {
     { judul: "Contoh: 3 lab gratis buat latihan jaringan", pilar: 6 },
     { judul: "Contoh: Pindah dari spreadsheet ke database", pilar: 5 },
     { judul: "Contoh: Bedanya VPN, proxy, dan DNS", pilar: 4 },
-  ].reduce((p, isi) => tambah(p, kartuBaru(isi)).papan, papanKosong());
+  ].reduce((p, isi) => tambah(p, { ...isi, cek: { ...kartuBaru().cek, ...isi.cek } }).papan, papanKosong());
   return catatMinggu(papan, h(-14), { kunjungan: 210, pengikut: 34, channel: 5 });
 }
 
