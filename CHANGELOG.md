@@ -1,6 +1,6 @@
 # Riwayat versi
 
-## 0.4.0 (belum dirilis)
+## 0.4.0 (28 Desember 2026)
 
 Desain baru OpenContent menghubungkan jadwal mingguan, brief, bahan unggah, dan hasil tayang. Halaman Cadangan kini memperlihatkan dampak pemulihan sebelum lo mengganti data.
 

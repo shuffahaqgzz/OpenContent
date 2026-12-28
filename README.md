@@ -10,9 +10,9 @@ Papan konten mingguan buat kreator yang kerja sendiri. Atur jadwal, baca brief, 
 
 ![Papan OpenContent dengan tiga jadwal tayang, satu konten siap tayang, dan empat ide yang belum terjadwal](docs/gambar/papan.png)
 
-**v0.4.0 sedang disiapkan dan belum dirilis.** Rilis terbaru masih [v0.3.0](https://github.com/shuffahaqgzz/OpenContent/releases/tag/v0.3.0). Desain baru sudah bisa lo coba di [demo online](https://shuffahaqgzz.github.io/OpenContent/) atau lewat [demo lokal](#versi-contoh).
+Versi terbaru, **[OpenContent v0.4.0](https://github.com/shuffahaqgzz/OpenContent/releases/tag/v0.4.0)**, dirilis pada 28 Desember 2026. Lo bisa mencoba desain baru di [demo online](https://shuffahaqgzz.github.io/OpenContent/) atau lewat [demo lokal](#versi-contoh).
 
-Di v0.4.0, lo bisa beralih antara daftar dan Kanban, membaca brief per kartu, memeriksa slide beserta alt text, dan membandingkan cadangan sebelum memulihkan data. [Lihat semua perubahan](CHANGELOG.md).
+Di versi ini, lo bisa beralih antara daftar dan Kanban, membaca brief per kartu, memeriksa slide beserta alt text, dan membandingkan cadangan sebelum memulihkan data. [Lihat semua perubahan](CHANGELOG.md).
 
 ## Mulai di laptop
 
