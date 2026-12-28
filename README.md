@@ -35,7 +35,8 @@ Format `papan.json` dan `referensi.json` tetap sama. Data lokal yang valid bisa 
 1. Klik **Tambah ide**. Isi judul, pilar, dan format. Kosongkan tanggal dan klik **Simpan** supaya kartu masuk ke antrean **Belum terjadwal**.
 2. Pilih **Isi slot ini** di jadwal mingguan, lalu **Pakai** di samping ide tadi. Klik judul di jadwal untuk membuka **Detail kartu**.
 3. Cek brief dan daftar tugas. Kalau bahan sudah siap, unggah sendiri ke Instagram. OpenContent tidak masuk ke akun atau mengunggah otomatis.
-4. Setelah postingan terlihat, ubah status kartu ke **Tayang** dan pastikan tanggalnya benar. Tiga hari kemudian, pilih **Catat hasil** pada pengingat di Papan. Isi angkanya secara manual.
+4. Setelah postingan terlihat, buka **Detail kartu → Edit kartu**. Pilih **Status → Tayang**, periksa **Tanggal tayang**, lalu klik **Simpan**. Kalau lo sedang di **Bahan**, gunakan **Tandai tayang**, cek tanggal, centang konfirmasi, lalu klik **Tandai sudah tayang**.
+5. Setelah 72 jam dari waktu unggah, pilih **Catat hasil** di Papan. Lihat [angka yang perlu diisi](#setelah-tayang).
 
 Jadwal bawaan mengikuti target [BeginNerd](https://github.com/shuffahaqgzz/BeginNerd) untuk tiga konten per minggu pada Senin, Rabu, dan Jumat. Lo bisa [mengubah jadwal dan pilar](#sesuaikan).
 
@@ -67,8 +68,8 @@ OpenContent memakai FLSR (Finding, Listing, Sorting, Recreating), metode dari Ok
 
 1. **Finding.** Catat akun pantauan dan rata-rata performanya, atau simpan bahan dari Inbox ke Referensi.
 2. **Listing.** Isi angka konten, hook, dan pola. Misalnya, 36.000 tayangan dibanding rata-rata 9.000 berarti 4×. Kalau reel-read tersedia, lo bisa membedah tautan Instagram, YouTube, dan TikTok untuk mengisi bagian yang masih kosong.
-3. **Sorting.** Beri nilai 0–2 untuk pilar, bukti, kemudahan pengerjaan, dan pembeda. Performa mendapat 1 poin mulai 3× dan 2 poin mulai 5×. Kandidat lolos kalau totalnya minimal **7/10** dan nilai pilar, bukti, serta pembeda masing-masing di atas 0.
-4. **Recreating.** Pilih kandidat dari **Tiga teratas**, tulis satu kalimat pembeda, lalu pilih **Jadikan kartu**. Kalau template brief mendukungnya, pola dan pembeda ikut masuk ke `brief.md` saat folder kerja disiapkan.
+3. **Sorting.** Beri nilai 0–2 untuk pilar, bukti, kemudahan pengerjaan, dan pembeda. Lengkapi keempatnya agar skor final muncul. Skor performa otomatis bernilai 0 jika rasio belum tersedia atau di bawah 3×, 1 untuk 3× hingga kurang dari 5×, dan 2 mulai 5×. Kandidat lolos kalau totalnya minimal **7/10** dan nilai pilar, bukti, serta pembeda masing-masing di atas 0.
+4. **Recreating.** Pilih kandidat dari **Tiga teratas** dan tulis satu kalimat pembeda. Klik **Jadikan kartu** untuk meninjau judul, pilar, format, pola, dan pembeda. Klik **Batal** untuk kembali ke penilaian atau **Buat kartu** untuk menyimpan ide di **Papan → Daftar → Belum terjadwal**. Kalau template brief mendukungnya, pola dan pembeda ikut masuk ke `brief.md` saat folder kerja disiapkan.
 
 Aturan skor ini khusus OpenContent dan bisa lo ubah di [public/flsr.js](public/flsr.js). Pakai ulang polanya dan buat sendiri tulisan, gambar, atau videonya.
 
@@ -124,7 +125,11 @@ Perakitan di laptop butuh [FFmpeg](https://ffmpeg.org). Subtitle otomatis memaka
 
 ## Setelah tayang
 
-Di **Hasil**, klik judul di grafik peringkat untuk melihat angka satu postingan. Pilih **Kirim ke Referensi** untuk mempelajari polanya lagi atau **Jadikan ide Reels** kalau sumbernya carousel. Lewat **Catat angka mingguan**, isi kunjungan profil, pengikut baru, dan jumlah orang yang masuk channel.
+Di **Papan → Catat hasil**, isi **Saves**, **Shares**, dan **DM masuk** untuk satu postingan. Hanya **Tayangan** yang boleh kosong. Kalau salah satu angka wajib belum diketahui, tunda pencatatan. Isi `0` hanya kalau nilainya memang nol.
+
+Di **Hasil → Peringkat**, klik judul untuk melihat rincian satu postingan. Pilih **Kirim ke Referensi** untuk mempelajari polanya lagi atau **Jadikan ide Reels** kalau format asalnya selain Reels.
+
+Untuk angka akun, pilih minggu yang sesuai di **Hasil**, lalu klik **Catat angka mingguan**. Isi **Kunjungan profil**, **Pengikut baru**, dan **Masuk channel** untuk periode Senin–Minggu itu.
 
 ## Data dan cadangan
 
