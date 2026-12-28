@@ -1,6 +1,8 @@
 # Riwayat versi
 
-## Belum dirilis
+## 0.4.0 (belum dirilis)
+
+Desain baru OpenContent menghubungkan jadwal mingguan, brief, bahan unggah, dan hasil tayang. Halaman Cadangan kini memperlihatkan dampak pemulihan sebelum lo mengganti data.
 
 ### Tampilan dan alur kerja
 
@@ -19,8 +21,13 @@
 - **Cadangan** menjadi halaman tersendiri dengan tab Papan dan Referensi. Pilih versi otomatis atau file unduhan untuk membandingkan jumlah, urutan, dan bidang yang akan berubah sebelum mengonfirmasi pemulihan.
 - Waktu versi tampil hingga milidetik. Salinan dengan waktu yang sama punya nomor pembeda.
 - Pemulihan memerlukan konfirmasi dan berhenti jika data aktif atau cadangan otomatis yang dipilih berubah sejak ditinjau. File impor yang tidak valid tidak langsung mengalihkan pilihan ke versi lain.
+- File papan yang diunduh dari demo baru bisa diimpor kembali. Impor file dari demo v0.3.0 masih bisa gagal jika daftar cek kartu contoh tidak lengkap.
 
-Format `papan.json` dan `referensi.json` tetap sama. Kalau server versi lama masih berjalan setelah pembaruan, mulai ulang server untuk mengaktifkan perbandingan cadangan dan miniatur slide.
+### Catatan pembaruan
+
+- Format `papan.json` dan `referensi.json` tetap sama. Data lokal yang valid dari v0.3.0 tidak perlu dimigrasikan.
+- Mulai ulang server setelah memperbarui kode agar perbandingan cadangan dan miniatur slide aktif. Kalau halaman berhenti di “Memuat papan…” karena skrip lama masih tersimpan di browser, muat ulang tanpa cache.
+- [Tes otomatis untuk desain baru](https://github.com/shuffahaqgzz/OpenContent/actions/runs/52232332044) lulus di Windows dan Ubuntu dengan Node.js 22 dan 24. Pengujian dengan konten sungguhan belum mencakup satu siklus FLSR penuh sampai hasil tayang dicatat setelah 72 jam.
 
 ## 0.3.0 (27 Desember 2026)
 

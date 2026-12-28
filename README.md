@@ -10,7 +10,9 @@ Papan konten mingguan buat kreator yang kerja sendiri. Atur jadwal, baca brief, 
 
 ![Papan OpenContent dengan tiga jadwal tayang, satu konten siap tayang, dan empat ide yang belum terjadwal](docs/gambar/papan.png)
 
-README ini mengikuti cabang `main`. Desain baru [belum dirilis](CHANGELOG.md#belum-dirilis). Rilis terakhir masih **v0.3.0**. Demo online diperbarui terpisah. Untuk mencoba tampilan di atas dengan data contoh, [jalankan demo lokal](#versi-contoh).
+**v0.4.0 sedang disiapkan dan belum dirilis.** Rilis terbaru masih [v0.3.0](https://github.com/shuffahaqgzz/OpenContent/releases/tag/v0.3.0). Desain baru sudah bisa lo coba di [demo online](https://shuffahaqgzz.github.io/OpenContent/) atau lewat [demo lokal](#versi-contoh).
+
+Di v0.4.0, lo bisa beralih antara daftar dan Kanban, membaca brief per kartu, memeriksa slide beserta alt text, dan membandingkan cadangan sebelum memulihkan data. [Lihat semua perubahan](CHANGELOG.md).
 
 ## Mulai di laptop
 
@@ -23,6 +25,10 @@ npm start
 ```
 
 Di Windows, lo juga bisa klik dua kali `Buka Papan.cmd` untuk menjalankan papan. Tidak perlu `npm install`. Biarkan terminal terbuka selama papan dipakai. Kalau browser tidak terbuka otomatis, buka alamat yang tertera di terminal, biasanya `http://127.0.0.1:4178/`.
+
+### Kalau lo sudah pakai v0.3.0
+
+Format `papan.json` dan `referensi.json` tetap sama. Data lokal yang valid bisa langsung dipakai tanpa migrasi. Setelah memperbarui kode, mulai ulang server agar miniatur slide dan perbandingan cadangan aktif. Kalau tampilan lama masih muncul atau halaman berhenti di “Memuat papan…”, muat ulang tanpa cache dengan **Ctrl+Shift+R** di Windows.
 
 ### Jadwalkan konten pertama
 
@@ -163,6 +169,8 @@ Untuk Reels, jalankan `node papan.mjs reels "#06" periksa`, lalu ganti `periksa`
 ## Versi contoh
 
 [Demo di GitHub Pages](https://shuffahaqgzz.github.io/OpenContent/) memakai data karangan. Perubahan hilang saat halaman dimuat ulang. Bahan, Inbox, Alat, dan riwayat cadangan lokal memerlukan server di laptop. GitHub sebagai penyedia hosting mencatat alamat IP pengunjung.
+
+File papan yang diunduh dari demo v0.3.0 bisa gagal diimpor karena daftar cek pada beberapa kartu contoh tidak lengkap. Kalau lo hanya perlu data contoh, unduh ulang dari demo terbaru. Simpan file lama kalau ada perubahan yang ingin lo pertahankan.
 
 Untuk mencoba desain dari cabang `main` dengan data contoh, jalankan `python -m http.server 8000 --bind 127.0.0.1 -d public` dari folder repo, lalu buka `http://127.0.0.1:8000/`. Cara ini memerlukan Python dan hanya menyajikan isi folder `public/`.
 
